@@ -21,7 +21,16 @@ DIST = os.path.join(ROOT, "dist")
 BASE = CFG["base_url"].rstrip("/")
 NAME = CFG["site_name"]
 TAG = CFG["site_tagline"]
-VER = CFG["updated"].replace("-", "")
+def _src_hash():
+    import hashlib
+    h = hashlib.sha1()
+    for d, _, fs in sorted(os.walk(os.path.join(ROOT, "src"))):
+        for f in sorted(fs):
+            h.update(open(os.path.join(d, f), "rb").read())
+    return h.hexdigest()[:8]
+
+
+VER = _src_hash()  # 파일이 바뀌면 주소가 바뀌어 브라우저가 새 파일을 받음
 
 
 def e(s):
