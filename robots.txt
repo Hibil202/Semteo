@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hibil202.github.io/semteo/sitemap.xml
+Sitemap: https://hibil202.github.io/Semteo/sitemap.xml
