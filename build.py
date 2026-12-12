@@ -37,6 +37,8 @@ ICONS = {
 }
 POPULAR = ["year-end-tax", "unemployment-benefit", "severance-pay", "loan-interest", "internet-speed", "weekly-holiday-pay"]
 SISTERS = [
+    ("https://hibil202.github.io/car/", "🚗", "차셈 자동차 계산기",
+     "자동차세·연납 할인·취득세·할부 이자·유류비를 바로 계산해요."),
     ("https://hibil202.github.io/welfare-calculator/", "♿", "복지계산기",
      "장애인 가구가 받을 수 있는 전기·가스·통신비·자동차세 감면을 한 번에 계산해요."),
     ("https://hibil202.github.io/creator-toolkit/", "🎬", "HookCraft 크리에이터 툴킷",
@@ -154,7 +156,7 @@ def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
 </main>
 <footer class="bot"><div class="in">
 <p><a href="/about/">사이트 소개</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
-<p class="sisl">다른 무료 도구: <a href="https://hibil202.github.io/welfare-calculator/">복지계산기</a><a href="https://hibil202.github.io/creator-toolkit/">HookCraft 크리에이터 툴킷</a></p>
+<p class="sisl">다른 무료 도구: <a href="https://hibil202.github.io/car/">차셈 자동차 계산기</a><a href="https://hibil202.github.io/welfare-calculator/">복지계산기</a><a href="https://hibil202.github.io/creator-toolkit/">HookCraft 크리에이터 툴킷</a></p>
 <p>{e(NAME)} · {e(TAG)}. 계산 결과는 참고용이며 실제 금액은 금융사·기관 안내를 따릅니다.</p>
 </div></footer>
 {js}
