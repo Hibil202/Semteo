@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>대출 이자 계산기 - 원리금균등·원금균등·만기일시 상환 비교 | 셈터</title>
+<meta name="description" content="대출 금액, 금리, 기간만 넣으면 원리금균등·원금균등·만기일시 상환 방식별 월 상환액, 총 이자, 회차별 상환 스케줄을 바로 계산합니다.">
+<link rel="canonical" href="https://hibil202.github.io/semteo/loan-interest/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="셈터">
+<meta property="og:title" content="대출 이자 계산기 - 원리금균등·원금균등·만기일시 상환 비교 | 셈터">
+<meta property="og:description" content="대출 금액, 금리, 기간만 넣으면 원리금균등·원금균등·만기일시 상환 방식별 월 상환액, 총 이자, 회차별 상환 스케줄을 바로 계산합니다.">
+<meta property="og:url" content="https://hibil202.github.io/semteo/loan-interest/">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#2f6fed">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css?v=20261212">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "대출 이자 계산기", "url": "https://hibil202.github.io/semteo/loan-interest/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "All", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "대출 금액, 금리, 기간만 넣으면 원리금균등·원금균등·만기일시 상환 방식별 월 상환액, 총 이자, 회차별 상환 스케줄을 바로 계산합니다."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "원리금균등과 원금균등 중 무엇이 유리한가요?", "acceptedAnswer": {"@type": "Answer", "text": "총 이자만 보면 원금균등이 적어요. 다만 초기 상환액이 커서 매달 현금 흐름이 빠듯하다면 원리금균등이 더 안정적입니다."}}, {"@type": "Question", "name": "중간에 일부를 갚으면 이자가 얼마나 줄어드나요?", "acceptedAnswer": {"@type": "Answer", "text": "남은 원금이 줄어든 만큼 이후 이자가 줄어요. 갚은 뒤 남은 원금과 남은 기간을 다시 넣어 계산하면 대략 알 수 있습니다. 중도상환수수료는 따로 확인하세요."}}, {"@type": "Question", "name": "금리를 0.1%p만 낮춰도 차이가 큰가요?", "acceptedAnswer": {"@type": "Answer", "text": "1억 원, 30년 원리금균등 기준으로 금리가 5%에서 4.9%로 내려가면 월 상환액이 약 6천 원, 총 이자는 약 219만 원 줄어요. 기간이 길수록 차이가 커집니다."}}, {"@type": "Question", "name": "거치기간이 있는 대출은 어떻게 계산하나요?", "acceptedAnswer": {"@type": "Answer", "text": "거치기간에는 이자만 내므로 그 기간은 만기일시 방식으로, 이후 기간은 선택한 상환 방식으로 나눠 계산하면 됩니다."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "셈터", "item": "https://hibil202.github.io/semteo/"}, {"@type": "ListItem", "position": 2, "name": "대출 이자 계산기", "item": "https://hibil202.github.io/semteo/loan-interest/"}]}</script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="logo" href="../">셈터<span>.</span></a>
+<nav class="top"><a href="../">전체 계산기</a><a href="../about/">소개</a></nav></div></header>
+<main>
+<p class="crumb"><a href="../">셈터</a> › 대출 이자 계산기</p>
+<h1>대출 이자 계산기</h1>
+<p class="lead">금액·금리·기간을 넣으면 매달 갚을 돈과 총 이자가 바로 나와요. 상환 방식을 바꿔 가며 비교해 보세요.</p>
+<div class="ad"></div>
+<div class="card">
+<form class="calc" data-tool="loan" onsubmit="return false">
+<label class="f"><span class="t">대출 금액 (원)</span><input id="amount" class="money" type="text" inputmode="numeric" value="100000000"></label>
+<div class="row"><label class="f"><span class="t">연 금리 (%)</span><input id="rate" type="text" inputmode="decimal" value="4.5"></label>
+<label class="f"><span class="t">대출 기간 (개월)</span><input id="months" type="text" inputmode="numeric" value="360"></label></div>
+<fieldset><legend>상환 방식</legend><div class="opts">
+<label><input type="radio" name="method" value="equal" checked> 원리금균등</label>
+<label><input type="radio" name="method" value="principal"> 원금균등</label>
+<label><input type="radio" name="method" value="bullet"> 만기일시</label></div></fieldset>
+<button class="btn" type="submit">계산하기</button>
+<div id="result" aria-live="polite" hidden></div>
+</form>
+</div>
+<div class="ad"></div>
+<article class="content">
+<h2>상환 방식 3가지, 무엇이 다를까</h2>
+<p><b>원리금균등상환</b>은 원금과 이자를 합친 금액을 매달 똑같이 갚는 방식이에요. 처음에는 이자 비중이 크고, 갈수록 원금 비중이 커집니다. 매달 나가는 돈이 일정해서 생활비 계획을 세우기 쉬워 주택담보대출에서 가장 많이 씁니다.</p>
+<p><b>원금균등상환</b>은 원금을 기간으로 똑같이 나눠 갚고, 이자는 남은 원금에만 붙는 방식이에요. 첫 달 부담이 가장 크지만 매달 줄어들고, 총 이자는 원리금균등보다 적습니다.</p>
+<p><b>만기일시상환</b>은 기간 동안 이자만 내다가 만기에 원금을 한 번에 갚는 방식이에요. 매달 부담은 가장 작지만 원금이 줄지 않아 총 이자는 가장 큽니다. 신용대출·전세자금대출에서 흔합니다.</p>
+<h2>계산 공식</h2>
+<div class="formula">월 금리 r = 연 금리 ÷ 12, 기간 n개월<br>
+원리금균등 월 상환액 = 원금 × r × (1+r)<sup>n</sup> ÷ ((1+r)<sup>n</sup> − 1)<br>
+원금균등 k회차 상환액 = 원금 ÷ n + 남은 원금 × r<br>
+만기일시 월 이자 = 원금 × r</div>
+<h2>예시: 1억 원, 연 5%, 30년(360개월)</h2>
+<table><thead><tr><th>방식</th><th>첫 달 상환액</th><th>총 이자</th></tr></thead><tbody>
+<tr><td>원리금균등</td><td>536,822원</td><td>약 9,326만 원</td></tr>
+<tr><td>원금균등</td><td>694,444원</td><td>약 7,521만 원</td></tr>
+<tr><td>만기일시</td><td>416,667원</td><td>1억 5,000만 원</td></tr></tbody></table>
+<p>같은 금리라도 갚는 방식에 따라 총 이자가 수천만 원 차이 날 수 있어요. 월 부담을 감당할 수 있다면 원금균등이 이자를 가장 아끼는 방법입니다.</p>
+<h2>계산 결과와 실제 금액이 다를 수 있는 이유</h2>
+<p>은행은 실제 날짜(일수) 기준으로 이자를 계산하고, 변동금리는 기간 중 금리가 바뀝니다. 거치기간, 중도상환수수료, 원 단위 절사 방식에 따라서도 차이가 생기니, 계약 전에는 꼭 금융사가 주는 상환 스케줄을 확인하세요.</p>
+<h2>자주 묻는 질문</h2>
+<div class="faq"><details><summary>원리금균등과 원금균등 중 무엇이 유리한가요?</summary><p>총 이자만 보면 원금균등이 적어요. 다만 초기 상환액이 커서 매달 현금 흐름이 빠듯하다면 원리금균등이 더 안정적입니다.</p></details><details><summary>중간에 일부를 갚으면 이자가 얼마나 줄어드나요?</summary><p>남은 원금이 줄어든 만큼 이후 이자가 줄어요. 갚은 뒤 남은 원금과 남은 기간을 다시 넣어 계산하면 대략 알 수 있습니다. 중도상환수수료는 따로 확인하세요.</p></details><details><summary>금리를 0.1%p만 낮춰도 차이가 큰가요?</summary><p>1억 원, 30년 원리금균등 기준으로 금리가 5%에서 4.9%로 내려가면 월 상환액이 약 6천 원, 총 이자는 약 219만 원 줄어요. 기간이 길수록 차이가 커집니다.</p></details><details><summary>거치기간이 있는 대출은 어떻게 계산하나요?</summary><p>거치기간에는 이자만 내므로 그 기간은 만기일시 방식으로, 이후 기간은 선택한 상환 방식으로 나눠 계산하면 됩니다.</p></details></div>
+</article>
+<div class="ad"></div>
+<h2>함께 쓰면 좋은 계산기</h2>
+<ul class="tools"><li><a href="../deposit-interest/"><b>예금 이자 계산기</b><small>정기예금 세후 만기 수령액</small></a></li><li><a href="../savings-interest/"><b>적금 이자 계산기</b><small>매달 넣는 적금의 세후 만기액</small></a></li><li><a href="../percent/"><b>퍼센트 계산기</b><small>% 값, 비율, 증감률, 할인가</small></a></li></ul>
+<p class="small">최종 확인일: 2026-12-12</p>
+
+</main>
+<footer class="bot"><div class="in">
+<p><a href="../about/">사이트 소개</a><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../contact/">문의</a></p>
+<p>셈터 · 생활·금융 계산기 모음. 계산 결과는 참고용이며 실제 금액은 금융사·기관 안내를 따릅니다.</p>
+</div></footer>
+<script src="../js/calc.js?v=20261212" defer></script><script src="../js/ui.js?v=20261212" defer></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>예금 이자 계산기 - 정기예금 세후 이자·만기 수령액 (단리·월복리) | 셈터</title>
+<meta name="description" content="정기예금 금액, 금리, 기간을 넣으면 이자소득세 15.4%를 뺀 세후 이자와 만기 수령액을 단리·월복리로 계산합니다.">
+<link rel="canonical" href="https://hibil202.github.io/semteo/deposit-interest/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="셈터">
+<meta property="og:title" content="예금 이자 계산기 - 정기예금 세후 이자·만기 수령액 (단리·월복리) | 셈터">
+<meta property="og:description" content="정기예금 금액, 금리, 기간을 넣으면 이자소득세 15.4%를 뺀 세후 이자와 만기 수령액을 단리·월복리로 계산합니다.">
+<meta property="og:url" content="https://hibil202.github.io/semteo/deposit-interest/">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#2f6fed">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css?v=20261212">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "예금 이자 계산기", "url": "https://hibil202.github.io/semteo/deposit-interest/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "All", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "정기예금 금액, 금리, 기간을 넣으면 이자소득세 15.4%를 뺀 세후 이자와 만기 수령액을 단리·월복리로 계산합니다."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "예금과 적금 중 이자를 더 많이 받는 건?", "acceptedAnswer": {"@type": "Answer", "text": "같은 금리, 같은 총액이라면 예금이 더 많아요. 적금은 매달 넣는 돈이 넣은 시점부터만 이자를 받기 때문입니다. 적금 이자는 적금 이자 계산기에서 확인하세요."}}, {"@type": "Question", "name": "중도해지하면 이자는 어떻게 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "약정 금리가 아니라 훨씬 낮은 중도해지 금리가 적용돼요. 금리는 상품마다 다르니 상품설명서를 확인하세요."}}, {"@type": "Question", "name": "이자소득이 많으면 세금이 더 나오나요?", "acceptedAnswer": {"@type": "Answer", "text": "이자·배당소득이 1년에 2,000만 원을 넘으면 금융소득 종합과세 대상이 되어 다른 소득과 합산해 세금을 다시 계산합니다."}}, {"@type": "Question", "name": "월복리와 연복리는 뭐가 다른가요?", "acceptedAnswer": {"@type": "Answer", "text": "이자를 원금에 붙이는 주기 차이예요. 월복리는 매달, 연복리는 1년마다 붙여서 같은 금리라면 월복리가 조금 더 많습니다."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "셈터", "item": "https://hibil202.github.io/semteo/"}, {"@type": "ListItem", "position": 2, "name": "예금 이자 계산기", "item": "https://hibil202.github.io/semteo/deposit-interest/"}]}</script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="logo" href="../">셈터<span>.</span></a>
+<nav class="top"><a href="../">전체 계산기</a><a href="../about/">소개</a></nav></div></header>
+<main>
+<p class="crumb"><a href="../">셈터</a> › 예금 이자 계산기</p>
+<h1>예금 이자 계산기</h1>
+<p class="lead">목돈을 맡기면 만기에 실제로 얼마를 받는지, 세금까지 빼서 보여 드려요.</p>
+<div class="ad"></div>
+<div class="card">
+<form class="calc" data-tool="deposit" onsubmit="return false">
+<label class="f"><span class="t">예치 금액 (원)</span><input id="amount" class="money" type="text" inputmode="numeric" value="10000000"></label>
+<div class="row"><label class="f"><span class="t">연 금리 (%)</span><input id="rate" type="text" inputmode="decimal" value="3.0"></label>
+<label class="f"><span class="t">기간 (개월)</span><input id="months" type="text" inputmode="numeric" value="12"></label></div>
+<fieldset><legend>이자 방식</legend><div class="opts">
+<label><input type="radio" name="ctype" value="simple" checked> 단리</label>
+<label><input type="radio" name="ctype" value="compound"> 월복리</label>
+</div></fieldset><fieldset><legend>이자 과세</legend><div class="opts">
+<label><input type="radio" name="tax" value="15.4" checked> 일반과세 15.4%</label>
+<label><input type="radio" name="tax" value="0"> 비과세</label>
+<label><input type="radio" name="tax" value="custom"> 직접 입력</label>
+</div></fieldset>
+<label class="f"><span class="t">세율 직접 입력 (%)</span><input id="taxcustom" type="text" inputmode="decimal" value="1.4" disabled></label>
+<button class="btn" type="submit">계산하기</button>
+<div id="result" aria-live="polite" hidden></div>
+</form>
+</div>
+<div class="ad"></div>
+<article class="content">
+<h2>예금 이자는 이렇게 계산돼요</h2>
+<div class="formula">단리 이자 = 원금 × 연 금리 × 개월 수 ÷ 12<br>
+월복리 이자 = 원금 × (1 + 연 금리 ÷ 12)<sup>개월 수</sup> − 원금<br>
+세후 이자 = 세전 이자 − 이자소득세(15.4%)</div>
+<p>은행 정기예금은 대부분 <b>단리</b>예요. 일부 저축은행·상호금융 상품이 월복리를 제공하는데, 같은 금리라면 복리가 조금 더 많습니다.</p>
+<h2>15.4%는 어디서 나오나요?</h2>
+<p>예금 이자는 이자소득이라 소득세 14%와 지방소득세 1.4%(소득세의 10%)를 합쳐 15.4%를 원천징수해요. 은행이 이자를 줄 때 미리 떼고 지급합니다. 비과세·세금우대 상품은 세율이 다르니 가입한 상품 안내를 확인하고 ‘직접 입력’에 넣어 계산하세요.</p>
+<h2>예시: 1,000만 원, 연 3.5%, 12개월</h2>
+<table><thead><tr><th>구분</th><th>단리</th><th>월복리</th></tr></thead><tbody>
+<tr><td>세전 이자</td><td>350,000원</td><td>약 355,670원</td></tr>
+<tr><td>세금(15.4%)</td><td>53,900원</td><td>약 54,770원</td></tr>
+<tr><td>만기 수령액</td><td>10,296,100원</td><td>약 10,300,900원</td></tr></tbody></table>
+<p>금리 3.5%라고 해도 세금을 떼면 실제로 손에 쥐는 이자는 약 2.96% 수준이에요. 상품을 비교할 때는 세후 금액으로 보는 게 정확합니다.</p>
+<h2>자주 묻는 질문</h2>
+<div class="faq"><details><summary>예금과 적금 중 이자를 더 많이 받는 건?</summary><p>같은 금리, 같은 총액이라면 예금이 더 많아요. 적금은 매달 넣는 돈이 넣은 시점부터만 이자를 받기 때문입니다. 적금 이자는 적금 이자 계산기에서 확인하세요.</p></details><details><summary>중도해지하면 이자는 어떻게 되나요?</summary><p>약정 금리가 아니라 훨씬 낮은 중도해지 금리가 적용돼요. 금리는 상품마다 다르니 상품설명서를 확인하세요.</p></details><details><summary>이자소득이 많으면 세금이 더 나오나요?</summary><p>이자·배당소득이 1년에 2,000만 원을 넘으면 금융소득 종합과세 대상이 되어 다른 소득과 합산해 세금을 다시 계산합니다.</p></details><details><summary>월복리와 연복리는 뭐가 다른가요?</summary><p>이자를 원금에 붙이는 주기 차이예요. 월복리는 매달, 연복리는 1년마다 붙여서 같은 금리라면 월복리가 조금 더 많습니다.</p></details></div>
+</article>
+<div class="ad"></div>
+<h2>함께 쓰면 좋은 계산기</h2>
+<ul class="tools"><li><a href="../loan-interest/"><b>대출 이자 계산기</b><small>원리금균등·원금균등·만기일시 월 상환액</small></a></li><li><a href="../savings-interest/"><b>적금 이자 계산기</b><small>매달 넣는 적금의 세후 만기액</small></a></li><li><a href="../percent/"><b>퍼센트 계산기</b><small>% 값, 비율, 증감률, 할인가</small></a></li></ul>
+<p class="small">최종 확인일: 2026-12-12</p>
+
+</main>
+<footer class="bot"><div class="in">
+<p><a href="../about/">사이트 소개</a><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../contact/">문의</a></p>
+<p>셈터 · 생활·금융 계산기 모음. 계산 결과는 참고용이며 실제 금액은 금융사·기관 안내를 따릅니다.</p>
+</div></footer>
+<script src="../js/calc.js?v=20261212" defer></script><script src="../js/ui.js?v=20261212" defer></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>퇴직금 계산기 - 입사일·퇴사일로 예상 퇴직금 계산 (평균임금 기준) | 셈터</title>
+<meta name="description" content="입사일, 마지막 근무일, 퇴직 전 3개월 임금을 넣으면 근로자퇴직급여 보장법 기준 1일 평균임금과 예상 퇴직금(세전)을 계산합니다.">
+<link rel="canonical" href="https://hibil202.github.io/semteo/severance-pay/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="셈터">
+<meta property="og:title" content="퇴직금 계산기 - 입사일·퇴사일로 예상 퇴직금 계산 (평균임금 기준) | 셈터">
+<meta property="og:description" content="입사일, 마지막 근무일, 퇴직 전 3개월 임금을 넣으면 근로자퇴직급여 보장법 기준 1일 평균임금과 예상 퇴직금(세전)을 계산합니다.">
+<meta property="og:url" content="https://hibil202.github.io/semteo/severance-pay/">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#2f6fed">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css?v=20261212">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "퇴직금 계산기", "url": "https://hibil202.github.io/semteo/severance-pay/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "All", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "입사일, 마지막 근무일, 퇴직 전 3개월 임금을 넣으면 근로자퇴직급여 보장법 기준 1일 평균임금과 예상 퇴직금(세전)을 계산합니다."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "1년에서 하루라도 모자라면 못 받나요?", "acceptedAnswer": {"@type": "Answer", "text": "법정 퇴직금은 계속근로기간 1년 이상이 조건이라 1년 미만이면 받을 수 없어요. 회사 규정이 더 유리하면 그 규정을 따릅니다."}}, {"@type": "Question", "name": "아르바이트도 퇴직금을 받나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 1년 이상, 4주 평균 주 15시간 이상 일했다면 아르바이트도 받을 수 있어요."}}, {"@type": "Question", "name": "퇴사 전 마지막 3개월 월급이 줄었으면 손해인가요?", "acceptedAnswer": {"@type": "Answer", "text": "육아휴직·병가 등 법에서 정한 기간은 평균임금 계산에서 빼고 계산하도록 되어 있어요. 일반적인 감봉은 그대로 반영됩니다."}}, {"@type": "Question", "name": "퇴직금에도 세금이 붙나요?", "acceptedAnswer": {"@type": "Answer", "text": "네, 퇴직소득세가 붙어요. 근속연수가 길수록 공제가 커서 일반 소득보다는 세 부담이 낮은 편입니다."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "셈터", "item": "https://hibil202.github.io/semteo/"}, {"@type": "ListItem", "position": 2, "name": "퇴직금 계산기", "item": "https://hibil202.github.io/semteo/severance-pay/"}]}</script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="logo" href="../">셈터<span>.</span></a>
+<nav class="top"><a href="../">전체 계산기</a><a href="../about/">소개</a></nav></div></header>
+<main>
+<p class="crumb"><a href="../">셈터</a> › 퇴직금 계산기</p>
+<h1>퇴직금 계산기</h1>
+<p class="lead">입사일과 퇴사일, 최근 3개월 월급만 있으면 예상 퇴직금을 알 수 있어요.</p>
+<div class="ad"></div>
+<div class="card">
+<form class="calc" data-tool="severance" onsubmit="return false">
+<div class="row"><label class="f"><span class="t">입사일</span><input id="start" type="date" value="2022-03-02"></label>
+<label class="f"><span class="t">마지막 근무일</span><input id="last" type="date" value="2025-12-31"></label></div>
+<label class="f"><span class="t">퇴직 전 3개월 임금 총액 (원, 세전)</span><input id="wage3" class="money" type="text" inputmode="numeric" value="9000000"></label>
+<div class="row"><label class="f"><span class="t">연간 상여금 (원, 없으면 0)</span><input id="bonus" class="money" type="text" inputmode="numeric" value="0"></label>
+<label class="f"><span class="t">연간 연차수당 (원, 없으면 0)</span><input id="leave" class="money" type="text" inputmode="numeric" value="0"></label></div>
+<button class="btn" type="submit">계산하기</button>
+<div id="result" aria-live="polite" hidden></div>
+</form>
+</div>
+<div class="ad"></div>
+<article class="content">
+<h2>퇴직금 받을 수 있는 조건</h2>
+<p>근로자퇴직급여 보장법에 따라 <b>같은 회사에서 1년 이상</b> 일했고, <b>4주 평균 1주 소정근로시간이 15시간 이상</b>이면 정규직·계약직·아르바이트 구분 없이 퇴직금을 받을 수 있어요. 회사는 퇴직일로부터 14일 안에 지급해야 하며, 당사자가 합의하면 기일을 연장할 수 있습니다.</p>
+<h2>계산 공식</h2>
+<div class="formula">1일 평균임금 = (퇴직 전 3개월 임금 총액 + 연간 상여금 × 3/12 + 연간 연차수당 × 3/12) ÷ 퇴직 전 3개월 총일수<br>
+퇴직금 = 1일 평균임금 × 30 × (재직일수 ÷ 365)</div>
+<p>‘퇴직 전 3개월’은 마지막 근무일 다음 날(퇴직일) 전날까지의 3개월이라 89~92일이 됩니다. 기본급뿐 아니라 매달 정기적으로 받는 수당(식대·직책수당 등)도 임금에 들어가요. 계산한 평균임금이 통상임금보다 적으면 통상임금으로 계산합니다.</p>
+<h2>예시</h2>
+<p>2022년 3월 2일 입사, 2025년 12월 31일까지 근무, 월급 300만 원(3개월 900만 원), 연 상여금 300만 원이라면 재직일수 1,401일, 1일 평균임금 약 105,978원으로 <b>예상 퇴직금은 약 1,220만 원</b>이에요.</p>
+<h2>참고하세요</h2>
+<p>계산 결과는 세금(퇴직소득세)을 떼기 전 금액이에요. 퇴직연금(DB·DC형)에 가입된 회사는 운용 방식에 따라 실제 금액이 다를 수 있으니, 정확한 금액은 회사 인사팀이나 고용노동부 안내를 확인하세요.</p>
+<h2>자주 묻는 질문</h2>
+<div class="faq"><details><summary>1년에서 하루라도 모자라면 못 받나요?</summary><p>법정 퇴직금은 계속근로기간 1년 이상이 조건이라 1년 미만이면 받을 수 없어요. 회사 규정이 더 유리하면 그 규정을 따릅니다.</p></details><details><summary>아르바이트도 퇴직금을 받나요?</summary><p>네. 1년 이상, 4주 평균 주 15시간 이상 일했다면 아르바이트도 받을 수 있어요.</p></details><details><summary>퇴사 전 마지막 3개월 월급이 줄었으면 손해인가요?</summary><p>육아휴직·병가 등 법에서 정한 기간은 평균임금 계산에서 빼고 계산하도록 되어 있어요. 일반적인 감봉은 그대로 반영됩니다.</p></details><details><summary>퇴직금에도 세금이 붙나요?</summary><p>네, 퇴직소득세가 붙어요. 근속연수가 길수록 공제가 커서 일반 소득보다는 세 부담이 낮은 편입니다.</p></details></div>
+</article>
+<div class="ad"></div>
+<h2>함께 쓰면 좋은 계산기</h2>
+<ul class="tools"><li><a href="../hourly-wage/"><b>시급 월급 계산기</b><small>주휴수당 포함 시급↔월급 변환</small></a></li><li><a href="../age/"><b>만 나이 계산기</b><small>만 나이·연 나이·다음 생일</small></a></li><li><a href="../date-calculator/"><b>날짜 계산기 · 디데이</b><small>D-day, 두 날짜 사이, 100일</small></a></li></ul>
+<p class="small">최종 확인일: 2026-12-12</p>
+
+</main>
+<footer class="bot"><div class="in">
+<p><a href="../about/">사이트 소개</a><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../contact/">문의</a></p>
+<p>셈터 · 생활·금융 계산기 모음. 계산 결과는 참고용이며 실제 금액은 금융사·기관 안내를 따릅니다.</p>
+</div></footer>
+<script src="../js/calc.js?v=20261212" defer></script><script src="../js/ui.js?v=20261212" defer></script>
+</body>
+</html>

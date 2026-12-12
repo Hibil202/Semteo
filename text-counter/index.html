@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>글자수 세기 - 자기소개서 글자수 공백 포함·제외·바이트 계산 | 셈터</title>
+<meta name="description" content="자기소개서·리포트·블로그 글의 글자수를 공백 포함, 공백 제외, 바이트(한글 2바이트·UTF-8 3바이트), 단어 수, 줄 수로 바로 셉니다.">
+<link rel="canonical" href="https://hibil202.github.io/semteo/text-counter/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="셈터">
+<meta property="og:title" content="글자수 세기 - 자기소개서 글자수 공백 포함·제외·바이트 계산 | 셈터">
+<meta property="og:description" content="자기소개서·리포트·블로그 글의 글자수를 공백 포함, 공백 제외, 바이트(한글 2바이트·UTF-8 3바이트), 단어 수, 줄 수로 바로 셉니다.">
+<meta property="og:url" content="https://hibil202.github.io/semteo/text-counter/">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#2f6fed">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css?v=20261212">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "글자수 세기", "url": "https://hibil202.github.io/semteo/text-counter/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "All", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "자기소개서·리포트·블로그 글의 글자수를 공백 포함, 공백 제외, 바이트(한글 2바이트·UTF-8 3바이트), 단어 수, 줄 수로 바로 셉니다."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "입력한 글이 저장되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 계산은 브라우저 안에서만 이뤄지고 글은 서버로 보내지 않아요. 창을 닫으면 사라집니다."}}, {"@type": "Question", "name": "이모지는 몇 글자로 세나요?", "acceptedAnswer": {"@type": "Answer", "text": "보이는 그대로 1글자로 세요. 다만 일부 이모지는 여러 문자가 합쳐진 것이라 2자 이상으로 셀 수도 있어요."}}, {"@type": "Question", "name": "줄바꿈도 글자수에 들어가나요?", "acceptedAnswer": {"@type": "Answer", "text": "공백 포함 글자수에는 들어가고, 공백 제외에는 빠져요."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "셈터", "item": "https://hibil202.github.io/semteo/"}, {"@type": "ListItem", "position": 2, "name": "글자수 세기", "item": "https://hibil202.github.io/semteo/text-counter/"}]}</script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="logo" href="../">셈터<span>.</span></a>
+<nav class="top"><a href="../">전체 계산기</a><a href="../about/">소개</a></nav></div></header>
+<main>
+<p class="crumb"><a href="../">셈터</a> › 글자수 세기</p>
+<h1>글자수 세기</h1>
+<p class="lead">글을 붙여 넣으면 바로 세어 드려요. 입력한 글은 이 기기 안에서만 계산되고 어디에도 저장·전송되지 않아요.</p>
+<div class="ad"></div>
+<div class="card">
+<form class="calc" data-tool="text" onsubmit="return false">
+<label class="f"><span class="t">글 입력</span><textarea id="text" placeholder="여기에 글을 붙여 넣으세요."></textarea></label>
+<button class="btn" type="submit">계산하기</button>
+<div id="result" aria-live="polite" hidden></div>
+</form>
+</div>
+<div class="ad"></div>
+<article class="content">
+<h2>공백 포함? 제외? 기준부터 확인하세요</h2>
+<p>채용 사이트마다 글자수 기준이 달라요. ‘공백 포함 1,000자’라면 띄어쓰기와 줄바꿈까지 세고, ‘공백 제외’라면 글자만 셉니다. 일부 기관은 <b>바이트(byte)</b> 기준을 쓰는데, 이때 한글 한 글자는 보통 2바이트, 영문·숫자·띄어쓰기는 1바이트예요.</p>
+<h2>바이트 기준이 두 가지인 이유</h2>
+<table><thead><tr><th>기준</th><th>한글 1자</th><th>쓰이는 곳</th></tr></thead><tbody>
+<tr><td>한글 2바이트</td><td>2byte</td><td>예전 방식의 채용·공공 시스템, 문자메시지</td></tr>
+<tr><td>UTF-8</td><td>3byte</td><td>요즘 웹사이트·데이터베이스</td></tr></tbody></table>
+<p>어느 쪽인지 안내가 없다면 공백 포함 글자수로 맞추고, 제출 화면에서 마지막으로 한 번 더 확인하세요.</p>
+<h2>글자수 맞추는 요령</h2>
+<p>제한의 90~100%를 채우는 게 무난해요. 줄여야 한다면 ‘~하는 것’, ‘~할 수 있었습니다’ 같은 군더더기 표현과 같은 뜻을 반복한 문장을 먼저 줄이세요. 문자메시지는 보통 90바이트(한글 45자)를 넘으면 장문(LMS)으로 바뀝니다.</p>
+<h2>자주 묻는 질문</h2>
+<div class="faq"><details><summary>입력한 글이 저장되나요?</summary><p>아니요. 계산은 브라우저 안에서만 이뤄지고 글은 서버로 보내지 않아요. 창을 닫으면 사라집니다.</p></details><details><summary>이모지는 몇 글자로 세나요?</summary><p>보이는 그대로 1글자로 세요. 다만 일부 이모지는 여러 문자가 합쳐진 것이라 2자 이상으로 셀 수도 있어요.</p></details><details><summary>줄바꿈도 글자수에 들어가나요?</summary><p>공백 포함 글자수에는 들어가고, 공백 제외에는 빠져요.</p></details></div>
+</article>
+<div class="ad"></div>
+<h2>함께 쓰면 좋은 계산기</h2>
+<ul class="tools"><li><a href="../percent/"><b>퍼센트 계산기</b><small>% 값, 비율, 증감률, 할인가</small></a></li><li><a href="../age/"><b>만 나이 계산기</b><small>만 나이·연 나이·다음 생일</small></a></li><li><a href="../date-calculator/"><b>날짜 계산기 · 디데이</b><small>D-day, 두 날짜 사이, 100일</small></a></li></ul>
+<p class="small">최종 확인일: 2026-12-12</p>
+
+</main>
+<footer class="bot"><div class="in">
+<p><a href="../about/">사이트 소개</a><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../contact/">문의</a></p>
+<p>셈터 · 생활·금융 계산기 모음. 계산 결과는 참고용이며 실제 금액은 금융사·기관 안내를 따릅니다.</p>
+</div></footer>
+<script src="../js/calc.js?v=20261212" defer></script><script src="../js/ui.js?v=20261212" defer></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>적금 이자 계산기 - 월 납입 적금 세후 이자·만기 수령액 | 셈터</title>
+<meta name="description" content="월 납입액, 금리, 기간을 넣으면 정액적립식 적금의 세전·세후 이자와 만기 수령액을 단리·월복리로 계산합니다.">
+<link rel="canonical" href="https://hibil202.github.io/semteo/savings-interest/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="셈터">
+<meta property="og:title" content="적금 이자 계산기 - 월 납입 적금 세후 이자·만기 수령액 | 셈터">
+<meta property="og:description" content="월 납입액, 금리, 기간을 넣으면 정액적립식 적금의 세전·세후 이자와 만기 수령액을 단리·월복리로 계산합니다.">
+<meta property="og:url" content="https://hibil202.github.io/semteo/savings-interest/">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#2f6fed">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css?v=20261212">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "적금 이자 계산기", "url": "https://hibil202.github.io/semteo/savings-interest/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "All", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "월 납입액, 금리, 기간을 넣으면 정액적립식 적금의 세전·세후 이자와 만기 수령액을 단리·월복리로 계산합니다."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "적금 금리 5%면 1년에 5% 받는 거 아닌가요?", "acceptedAnswer": {"@type": "Answer", "text": "아니에요. 금리는 연 기준이고, 매달 넣는 돈마다 기간이 달라 실제 이자는 총 납입액의 약 2.7% 수준(12개월 기준)이에요."}}, {"@type": "Question", "name": "자유적립식도 계산할 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "매달 같은 금액을 같은 날 넣는다고 가정하면 비슷하게 맞아요. 불규칙하게 넣으면 은행 계산과 차이가 날 수 있습니다."}}, {"@type": "Question", "name": "만기 후 그냥 두면 이자가 붙나요?", "acceptedAnswer": {"@type": "Answer", "text": "만기 후에는 대부분 아주 낮은 만기 후 금리가 적용돼요. 만기가 되면 찾아서 새 상품에 넣는 게 좋습니다."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "셈터", "item": "https://hibil202.github.io/semteo/"}, {"@type": "ListItem", "position": 2, "name": "적금 이자 계산기", "item": "https://hibil202.github.io/semteo/savings-interest/"}]}</script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="logo" href="../">셈터<span>.</span></a>
+<nav class="top"><a href="../">전체 계산기</a><a href="../about/">소개</a></nav></div></header>
+<main>
+<p class="crumb"><a href="../">셈터</a> › 적금 이자 계산기</p>
+<h1>적금 이자 계산기</h1>
+<p class="lead">매달 넣는 적금이 만기에 얼마가 되는지 세금까지 계산해 드려요.</p>
+<div class="ad"></div>
+<div class="card">
+<form class="calc" data-tool="savings" onsubmit="return false">
+<label class="f"><span class="t">월 납입액 (원)</span><input id="amount" class="money" type="text" inputmode="numeric" value="500000"></label>
+<div class="row"><label class="f"><span class="t">연 금리 (%)</span><input id="rate" type="text" inputmode="decimal" value="4.0"></label>
+<label class="f"><span class="t">기간 (개월)</span><input id="months" type="text" inputmode="numeric" value="12"></label></div>
+<fieldset><legend>이자 방식</legend><div class="opts">
+<label><input type="radio" name="ctype" value="simple" checked> 단리</label>
+<label><input type="radio" name="ctype" value="compound"> 월복리</label>
+</div></fieldset><fieldset><legend>이자 과세</legend><div class="opts">
+<label><input type="radio" name="tax" value="15.4" checked> 일반과세 15.4%</label>
+<label><input type="radio" name="tax" value="0"> 비과세</label>
+<label><input type="radio" name="tax" value="custom"> 직접 입력</label>
+</div></fieldset>
+<label class="f"><span class="t">세율 직접 입력 (%)</span><input id="taxcustom" type="text" inputmode="decimal" value="1.4" disabled></label>
+<button class="btn" type="submit">계산하기</button>
+<div id="result" aria-live="polite" hidden></div>
+</form>
+</div>
+<div class="ad"></div>
+<article class="content">
+<h2>적금 이자가 생각보다 적은 이유</h2>
+<p>연 4% 적금에 1년 동안 매달 50만 원, 총 600만 원을 넣으면 이자가 24만 원일 것 같지만 실제로는 약 13만 원이에요. 첫 달에 넣은 돈은 12개월 이자를 받지만, 마지막 달에 넣은 돈은 1개월 이자만 받기 때문입니다. 평균하면 원금 전체가 약 6.5개월만 이자를 받는 셈이에요.</p>
+<h2>계산 공식 (매달 초 납입 기준)</h2>
+<div class="formula">단리 이자 = 월 납입액 × (연 금리 ÷ 12) × n × (n + 1) ÷ 2<br>
+월복리 이자 = Σ 월 납입액 × ((1 + 연 금리 ÷ 12)<sup>k</sup> − 1), k = 1 ~ n<br>
+세후 이자 = 세전 이자 − 15.4%</div>
+<h2>예시: 월 50만 원, 연 4%, 12개월 (단리)</h2>
+<table><tbody>
+<tr><td>원금 합계</td><td>6,000,000원</td></tr>
+<tr><td>세전 이자</td><td>130,000원</td></tr>
+<tr><td>세금(15.4%)</td><td>20,020원</td></tr>
+<tr><td>만기 수령액</td><td>6,109,980원</td></tr></tbody></table>
+<h2>더 받는 방법</h2>
+<p>적금 금리가 예금보다 높아 보여도 실제 이자는 비슷하거나 적을 수 있어요. 이미 목돈이 있다면 예금이, 매달 모으는 습관이 필요하다면 적금이 맞습니다. 자유적립식 적금은 넣은 날짜마다 이자가 달라 이 계산과 차이가 날 수 있어요.</p>
+<h2>자주 묻는 질문</h2>
+<div class="faq"><details><summary>적금 금리 5%면 1년에 5% 받는 거 아닌가요?</summary><p>아니에요. 금리는 연 기준이고, 매달 넣는 돈마다 기간이 달라 실제 이자는 총 납입액의 약 2.7% 수준(12개월 기준)이에요.</p></details><details><summary>자유적립식도 계산할 수 있나요?</summary><p>매달 같은 금액을 같은 날 넣는다고 가정하면 비슷하게 맞아요. 불규칙하게 넣으면 은행 계산과 차이가 날 수 있습니다.</p></details><details><summary>만기 후 그냥 두면 이자가 붙나요?</summary><p>만기 후에는 대부분 아주 낮은 만기 후 금리가 적용돼요. 만기가 되면 찾아서 새 상품에 넣는 게 좋습니다.</p></details></div>
+</article>
+<div class="ad"></div>
+<h2>함께 쓰면 좋은 계산기</h2>
+<ul class="tools"><li><a href="../loan-interest/"><b>대출 이자 계산기</b><small>원리금균등·원금균등·만기일시 월 상환액</small></a></li><li><a href="../deposit-interest/"><b>예금 이자 계산기</b><small>정기예금 세후 만기 수령액</small></a></li><li><a href="../percent/"><b>퍼센트 계산기</b><small>% 값, 비율, 증감률, 할인가</small></a></li></ul>
+<p class="small">최종 확인일: 2026-12-12</p>
+
+</main>
+<footer class="bot"><div class="in">
+<p><a href="../about/">사이트 소개</a><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../contact/">문의</a></p>
+<p>셈터 · 생활·금융 계산기 모음. 계산 결과는 참고용이며 실제 금액은 금융사·기관 안내를 따릅니다.</p>
+</div></footer>
+<script src="../js/calc.js?v=20261212" defer></script><script src="../js/ui.js?v=20261212" defer></script>
+</body>
+</html>

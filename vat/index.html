@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>부가세 계산기 - 공급가액·부가세 10%·합계 금액 계산 | 셈터</title>
+<meta name="description" content="공급가액을 넣으면 부가세 10%와 합계를, 합계 금액을 넣으면 공급가액과 부가세를 나눠 계산합니다. 세금계산서·견적서 작성에 바로 쓰세요.">
+<link rel="canonical" href="https://hibil202.github.io/semteo/vat/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="셈터">
+<meta property="og:title" content="부가세 계산기 - 공급가액·부가세 10%·합계 금액 계산 | 셈터">
+<meta property="og:description" content="공급가액을 넣으면 부가세 10%와 합계를, 합계 금액을 넣으면 공급가액과 부가세를 나눠 계산합니다. 세금계산서·견적서 작성에 바로 쓰세요.">
+<meta property="og:url" content="https://hibil202.github.io/semteo/vat/">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#2f6fed">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css?v=20261212">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "부가세 계산기", "url": "https://hibil202.github.io/semteo/vat/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "All", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "공급가액을 넣으면 부가세 10%와 합계를, 합계 금액을 넣으면 공급가액과 부가세를 나눠 계산합니다. 세금계산서·견적서 작성에 바로 쓰세요."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "부가세는 누가 내나요?", "acceptedAnswer": {"@type": "Answer", "text": "최종 소비자가 물건값에 포함해 내고, 사업자가 그 돈을 모아 신고·납부해요."}}, {"@type": "Question", "name": "면세 품목도 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "쌀·채소 같은 가공되지 않은 식료품, 의료, 교육 서비스 등은 부가세가 면제돼요."}}, {"@type": "Question", "name": "부가세 신고는 언제 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "일반과세 개인사업자는 1월과 7월에 반기별로, 간이과세자는 1년에 한 번 1월에 신고해요. 법인은 분기마다 신고합니다."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "셈터", "item": "https://hibil202.github.io/semteo/"}, {"@type": "ListItem", "position": 2, "name": "부가세 계산기", "item": "https://hibil202.github.io/semteo/vat/"}]}</script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="logo" href="../">셈터<span>.</span></a>
+<nav class="top"><a href="../">전체 계산기</a><a href="../about/">소개</a></nav></div></header>
+<main>
+<p class="crumb"><a href="../">셈터</a> › 부가세 계산기</p>
+<h1>부가세 계산기</h1>
+<p class="lead">견적서·세금계산서 쓸 때 공급가액과 부가세를 1초 만에 나눠 드려요.</p>
+<div class="ad"></div>
+<div class="card">
+<form class="calc" data-tool="vat" onsubmit="return false">
+<fieldset><legend>입력한 금액은</legend><div class="opts">
+<label><input type="radio" name="vmode" value="supply" checked> 공급가액 (부가세 별도)</label>
+<label><input type="radio" name="vmode" value="total"> 합계 (부가세 포함)</label></div></fieldset>
+<label class="f"><span class="t">금액 (원)</span><input id="amount" class="money" type="text" inputmode="numeric" value="1100000"></label>
+<button class="btn" type="submit">계산하기</button>
+<div id="result" aria-live="polite" hidden></div>
+</form>
+</div>
+<div class="ad"></div>
+<article class="content">
+<h2>계산 공식</h2>
+<div class="formula">부가세 별도 금액(공급가액)에서: 부가세 = 공급가액 × 10%, 합계 = 공급가액 × 1.1<br>
+부가세 포함 금액(합계)에서: 공급가액 = 합계 ÷ 1.1, 부가세 = 합계 − 공급가액</div>
+<p>합계 금액을 1.1로 나누면 원 단위 소수점이 생기는 경우가 많아요. 이 계산기는 공급가액을 반올림하고 나머지를 부가세로 잡아, 공급가액 + 부가세 = 합계가 정확히 맞도록 계산합니다.</p>
+<h2>예시</h2>
+<table><thead><tr><th>입력</th><th>공급가액</th><th>부가세</th><th>합계</th></tr></thead><tbody>
+<tr><td>공급가액 1,000,000원</td><td>1,000,000원</td><td>100,000원</td><td>1,100,000원</td></tr>
+<tr><td>합계 15,000원</td><td>13,636원</td><td>1,364원</td><td>15,000원</td></tr></tbody></table>
+<h2>‘VAT 별도’와 ‘VAT 포함’</h2>
+<p>견적서에 ‘VAT 별도’라고 적혀 있으면 적힌 금액에 10%를 더 내야 하고, ‘VAT 포함’이면 적힌 금액이 최종 금액이에요. 간이과세자는 업종별 부가가치율을 곱해 납부세액을 계산하므로 실제 납부할 세금은 이 계산과 다를 수 있습니다.</p>
+<h2>자주 묻는 질문</h2>
+<div class="faq"><details><summary>부가세는 누가 내나요?</summary><p>최종 소비자가 물건값에 포함해 내고, 사업자가 그 돈을 모아 신고·납부해요.</p></details><details><summary>면세 품목도 있나요?</summary><p>쌀·채소 같은 가공되지 않은 식료품, 의료, 교육 서비스 등은 부가세가 면제돼요.</p></details><details><summary>부가세 신고는 언제 하나요?</summary><p>일반과세 개인사업자는 1월과 7월에 반기별로, 간이과세자는 1년에 한 번 1월에 신고해요. 법인은 분기마다 신고합니다.</p></details></div>
+</article>
+<div class="ad"></div>
+<h2>함께 쓰면 좋은 계산기</h2>
+<ul class="tools"><li><a href="../loan-interest/"><b>대출 이자 계산기</b><small>원리금균등·원금균등·만기일시 월 상환액</small></a></li><li><a href="../hourly-wage/"><b>시급 월급 계산기</b><small>주휴수당 포함 시급↔월급 변환</small></a></li><li><a href="../percent/"><b>퍼센트 계산기</b><small>% 값, 비율, 증감률, 할인가</small></a></li></ul>
+<p class="small">최종 확인일: 2026-12-12</p>
+
+</main>
+<footer class="bot"><div class="in">
+<p><a href="../about/">사이트 소개</a><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../contact/">문의</a></p>
+<p>셈터 · 생활·금융 계산기 모음. 계산 결과는 참고용이며 실제 금액은 금융사·기관 안내를 따릅니다.</p>
+</div></footer>
+<script src="../js/calc.js?v=20261212" defer></script><script src="../js/ui.js?v=20261212" defer></script>
+</body>
+</html>
