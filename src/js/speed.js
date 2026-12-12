@@ -160,7 +160,7 @@ function start() {
     else if (mt === 'upload') setLive(lastPoint(r.getUploadBandwidthPoints()));
     else if (mt === 'latency' && phaseType === 'latency') {
       const p = r.getUnloadedLatency();
-      if (p != null) $('phase').textContent = '응답 속도(핑) ' + ms(p) + 'ms';
+      if (p > 0) $('phase').textContent = '응답 속도(핑) ' + ms(p) + 'ms';
     }
   };
   me.onError = (msg, status) => { errors.push(String(msg) + (status ? ' (' + status + ')' : '')); };
