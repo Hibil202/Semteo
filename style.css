@@ -124,3 +124,6 @@ form.calc input:disabled{opacity:.5}
 p.more{margin:4px 0 0}
 p.more a{font-weight:700;text-decoration:none}
 footer.bot .sisl{margin-bottom:6px}
+
+/* 쿠팡파트너스 배너 */
+.cp{margin:28px 0 8px}.cp-t{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--sub)}.cp-b{min-height:140px;overflow:hidden;border-radius:16px;background:var(--card)}.cp-b iframe{display:block;max-width:100%}.cp-d{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--sub);opacity:.8}
