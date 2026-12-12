@@ -39,6 +39,8 @@ POPULAR = ["year-end-tax", "unemployment-benefit", "severance-pay", "loan-intere
 SISTERS = [
     ("https://hibil202.github.io/car/", "🚗", "차셈 자동차 계산기",
      "자동차세·연납 할인·취득세·할부 이자·유류비를 바로 계산해요."),
+    ("https://hibil202.github.io/random-picker/", "🎲", "골라줘 랜덤 뽑기",
+     "구슬 레이스, 룰렛, 사다리타기, 점심 메뉴까지 고민될 때 공정하게 정해 줘요."),
     ("https://hibil202.github.io/welfare-calculator/", "♿", "복지계산기",
      "장애인 가구가 받을 수 있는 전기·가스·통신비·자동차세 감면을 한 번에 계산해요."),
     ("https://hibil202.github.io/creator-toolkit/", "🎬", "HookCraft 크리에이터 툴킷",
@@ -157,6 +159,9 @@ def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2f6fed">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="{e(NAME)}">
 <link rel="stylesheet" href="/style.css?v={VER}">
 {head_extra()}
 {ld}
@@ -169,7 +174,7 @@ def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
 </main>
 <footer class="bot"><div class="in">
 <p><a href="/about/">사이트 소개</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
-<p class="sisl">다른 무료 도구: <a href="https://hibil202.github.io/car/">차셈 자동차 계산기</a><a href="https://hibil202.github.io/welfare-calculator/">복지계산기</a><a href="https://hibil202.github.io/creator-toolkit/">HookCraft 크리에이터 툴킷</a></p>
+<p class="sisl">다른 무료 도구: <a href="https://hibil202.github.io/">쓸모 전체 도구</a><a href="https://hibil202.github.io/car/">차셈 자동차 계산기</a><a href="https://hibil202.github.io/random-picker/">골라줘 랜덤 뽑기</a><a href="https://hibil202.github.io/welfare-calculator/">복지계산기</a><a href="https://hibil202.github.io/creator-toolkit/">HookCraft 크리에이터 툴킷</a></p>
 <p>{e(NAME)} · {e(TAG)}. 계산 결과는 참고용이며 실제 금액은 금융사·기관 안내를 따릅니다.</p>
 </div></footer>
 {js}
@@ -305,6 +310,7 @@ def extras():
         write("ads.txt", "google.com, %s, DIRECT, f08c47fec0942fa0\n" % pub)
     write("favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2f6fed"/>'
           '<text x="32" y="44" font-size="34" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700">셈</text></svg>\n')
+    app_icons()
     write("404.html", layout("/404.html", "페이지를 찾을 수 없어요", "요청한 페이지가 없습니다.",
                              '<h1>페이지를 찾을 수 없어요</h1><p><a href="/">전체 계산기 보기</a></p>', scripts=False))
     write(".nojekyll", "")
@@ -312,6 +318,23 @@ def extras():
     domain = BASE.replace("https://", "").replace("http://", "").strip("/")
     if domain and "example.com" not in domain and "github.io" not in domain and "pages.dev" not in domain:
         write("CNAME", domain + "\n")
+
+
+def app_icons():
+    """홈 화면 추가용 아이콘(PNG)과 웹앱 매니페스트."""
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2f6fed"/>'
+           '<text x="32" y="43" font-size="30" text-anchor="middle" fill="#fff" font-family="WenQuanYi Zen Hei,sans-serif" font-weight="700">셈</text></svg>')
+    try:
+        import cairosvg
+        for n, sz in (("apple-touch-icon.png", 180), ("icon-192.png", 192), ("icon-512.png", 512)):
+            cairosvg.svg2png(bytestring=svg.encode(), write_to=os.path.join(DIST, n), output_width=sz, output_height=sz)
+    except Exception as ex:
+        print("아이콘 PNG 생략:", ex)
+    man = {"name": "%s - %s" % (NAME, TAG), "short_name": NAME, "start_url": "./", "scope": "./", "display": "standalone",
+           "background_color": "#ffffff", "theme_color": "#2f6fed", "lang": "ko",
+           "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+                     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
+    write("site.webmanifest", json.dumps(man, ensure_ascii=False, indent=1) + "\n")
 
 
 def og_image():
