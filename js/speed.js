@@ -94,7 +94,8 @@ function renderHistory() {
     const a = list.filter((r) => r.type === t);
     if (!a.length) return '<div><small>' + NAMES[t] + '</small><b>-</b><span>기록 없음</span></div>';
     const avgD = a.reduce((s, r) => s + (r.down || 0), 0) / a.length;
-    const avgU = a.reduce((s, r) => s + (r.up || 0), 0) / a.length;
+    const withUp = a.filter((r) => r.up);
+    const avgU = withUp.length ? withUp.reduce((s, r) => s + r.up, 0) / withUp.length : null;
     const avgP = a.reduce((s, r) => s + (r.ping || 0), 0) / a.length;
     return '<div><small>' + NAMES[t] + ' 평균 (' + a.length + '번)</small><b>' + mbps(avgD) + '</b><span>Mbps 다운 · ' + mbps(avgU) + ' 업 · 핑 ' + ms(avgP) + 'ms</span></div>';
   }).join('');
@@ -140,7 +141,8 @@ function start() {
     measurements: plan,
     logAimApiUrl: null,
     logMeasurementApiUrl: null,
-    abortTestDuration: 60000,
+    abortRequestDuration: 10000, // 한 요청이 10초 넘게 멈추면 건너뜀
+    abortTestDuration: type === 'cell' ? 45000 : 60000,
   });
   engine = me;
   let phaseType = 'latency';
@@ -176,7 +178,7 @@ function start() {
     }
     const rec = {
       t: Date.now(), type,
-      down: down || 0, up: up || 0,
+      down: down || 0, up: up || null,
       ping: results.getUnloadedLatency() || 0,
       jitter: results.getUnloadedJitter() || 0,
       mb: usedMB(results),
@@ -190,8 +192,8 @@ function start() {
     save(list);
     showResult(rec, scores);
     if (!up) {
-      $('result').insertAdjacentHTML('beforeend', '<p class="warn">이번에는 업로드 속도를 재지 못했어요. 잠시 뒤 다시 측정해 보세요.</p>' +
-        (errors.length ? '<details class="small"><summary>문제 정보</summary><p>' + esc(errors.slice(0, 5).join(' / ')) + '</p></details>' : ''));
+      $('result').insertAdjacentHTML('beforeend', '<p class="warn">이번에는 업로드 속도를 재지 못했어요. 다운로드와 핑은 정상으로 재졌어요. 잠시 뒤 다시 측정해 보세요.</p>' +
+        (errors.length ? '<details class="small"><summary>자세한 정보</summary><p>' + esc(errors.slice(0, 5).join(' / ')) + '</p></details>' : ''));
     }
     renderHistory();
   };
