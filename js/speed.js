@@ -143,10 +143,10 @@ function start() {
     abortTestDuration: 60000,
   });
   engine = me;
-  let step = 0;
+  let phaseType = 'latency';
   me.onPhaseChange = ({ measurementId, measurement }) => {
     if (engine !== me) return;
-    step = measurementId;
+    phaseType = measurement.type;
     const label = measurement.type === 'download' ? '다운로드 재는 중' : measurement.type === 'upload' ? '업로드 재는 중' : '응답 속도(핑) 재는 중';
     $('phase').textContent = label;
     $('bar').style.width = Math.max(2, (measurementId / plan.length) * 100) + '%';
@@ -156,12 +156,12 @@ function start() {
     const r = me.results;
     if (mt === 'download') setLive(lastPoint(r.getDownloadBandwidthPoints()));
     else if (mt === 'upload') setLive(lastPoint(r.getUploadBandwidthPoints()));
-    else if (mt === 'latency') {
+    else if (mt === 'latency' && phaseType === 'latency') {
       const p = r.getUnloadedLatency();
       if (p != null) $('phase').textContent = '응답 속도(핑) ' + ms(p) + 'ms';
     }
   };
-  me.onError = (msg) => { errors.push(String(msg)); };
+  me.onError = (msg, status) => { errors.push(String(msg) + (status ? ' (' + status + ')' : '')); };
   me.onFinish = (results) => {
     if (engine !== me) return;
     engine = null;
@@ -189,6 +189,10 @@ function start() {
     list.unshift(rec);
     save(list);
     showResult(rec, scores);
+    if (!up) {
+      $('result').insertAdjacentHTML('beforeend', '<p class="warn">이번에는 업로드 속도를 재지 못했어요. 잠시 뒤 다시 측정해 보세요.</p>' +
+        (errors.length ? '<details class="small"><summary>문제 정보</summary><p>' + esc(errors.slice(0, 5).join(' / ')) + '</p></details>' : ''));
+    }
     renderHistory();
   };
   me.play();
