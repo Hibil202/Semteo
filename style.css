@@ -101,3 +101,26 @@ form.calc input:disabled{opacity:.5}
 .sp-table th small{font-weight:400;color:var(--sub)}
 .sp-tag{font-size:12px;padding:2px 7px;border-radius:99px;background:var(--hl);color:var(--brand);white-space:nowrap}
 .sp-tag.cell{background:var(--warn);color:var(--text)}
+/* 첫 화면 꾸미기 */
+.hero{background:linear-gradient(135deg,#2f6fed,#6a5cff);color:#fff;border-radius:20px;padding:22px 18px 18px;margin:4px 0 8px}
+.hero h1{color:#fff;font-size:26px;margin-top:0}
+.hero p.lead{color:rgba(255,255,255,.88)}
+.search{display:block;margin:6px 0 14px}
+.search input{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:0;border-radius:14px;background:#fff;color:#1b1f24;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pop-t{font-size:13px;font-weight:700;margin:0 0 6px;color:rgba(255,255,255,.9)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.18);color:#fff;text-decoration:none;font-size:14px;font-weight:600}
+.chip:hover{background:rgba(255,255,255,.3)}
+.tools a{position:relative;padding-left:58px;transition:transform .1s,border-color .1s}
+.tools a:hover{border-color:var(--brand);transform:translateY(-1px)}
+.tools .ic{position:absolute;left:12px;top:12px;width:36px;height:36px;border-radius:10px;background:var(--hl);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px}
+.grp h2{display:flex;align-items:center;gap:6px}
+.sis h2{font-size:17px}
+.sis .tools a{background:var(--hl);border-color:transparent}
+.share{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
+.share .btn-sub{margin-top:0}
+.share-msg{font-size:13px;color:var(--sub)}
+p.more{margin:4px 0 0}
+p.more a{font-weight:700;text-decoration:none}
+footer.bot .sisl{margin-bottom:6px}
