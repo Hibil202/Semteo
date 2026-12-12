@@ -12,9 +12,9 @@ const U = (bytes, count) => ({ type: 'upload', bytes, count });
 
 // 셀룰러는 데이터를 아끼려고 큰 파일 단계를 줄임 (최대 약 70MB)
 const PLANS = {
-  wifi: [L(2), D(1e5, 1, { bypassMinDuration: true }), L(20), D(1e5, 9), L(2), D(1e6, 8), L(2), U(1e5, 8), L(2), U(1e6, 6),
+  wifi: [L(2), D(1e5, 1, { bypassMinDuration: true }), L(20), D(1e5, 9), L(2), U(1e5, 8), L(2), D(1e6, 8), L(2), U(1e6, 6),
     L(2), D(1e7, 6), L(2), U(1e7, 4), L(2), D(25e6, 4), L(2), U(25e6, 4)],
-  cell: [L(2), D(1e5, 1, { bypassMinDuration: true }), L(20), D(1e5, 9), L(2), D(1e6, 8), L(2), U(1e5, 8), L(2), U(1e6, 6),
+  cell: [L(2), D(1e5, 1, { bypassMinDuration: true }), L(20), D(1e5, 9), L(2), U(1e5, 8), L(2), D(1e6, 8), L(2), U(1e6, 6),
     L(2), D(1e7, 3), L(2), U(1e7, 2)],
 };
 const NAMES = { wifi: '와이파이', cell: '셀룰러' };
@@ -141,8 +141,8 @@ function start() {
     measurements: plan,
     logAimApiUrl: null,
     logMeasurementApiUrl: null,
-    abortRequestDuration: 10000, // 한 요청이 10초 넘게 멈추면 건너뜀
-    abortTestDuration: type === 'cell' ? 45000 : 60000,
+    abortRequestDuration: 8000, // 한 요청이 8초 넘게 멈추면 건너뜀
+    abortTestDuration: type === 'cell' ? 60000 : 90000,
   });
   engine = me;
   let phaseType = 'latency';
