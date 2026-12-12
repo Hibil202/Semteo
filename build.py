@@ -95,6 +95,23 @@ def ad(slot):
     return '<div class="ad"></div>'
 
 
+CP_DISCLOSURE = "이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+
+
+def coupang_html():
+    """쿠팡파트너스 다이나믹 배너 + 공정위 문구. config.json의 coupang.banner_id가 없으면 아무것도 안 넣음."""
+    c = CFG.get("coupang") or {}
+    if not c.get("banner_id"):
+        return ""
+    opts = json.dumps({"id": int(c["banner_id"]), "template": "carousel", "trackingCode": c["tracking_code"],
+                       "height": "140", "tsource": ""})
+    # 화면 폭에 맞춰 배너 너비를 정함(최대 680). 쿠팡 스크립트는 이 자리에 배너를 끼워 넣음.
+    return ('<section class="cp" aria-label="쿠팡 상품"><p class="cp-t">%s</p><div class="cp-b">'
+            '<script src="https://ads-partners.coupang.com/g.js"></script>'
+            '<script>(function(o){var p=document.currentScript.parentNode;o.width=String(Math.min(680,p.clientWidth||340));'
+            'new PartnersCoupang.G(o)})(%s)</script></div><p class="cp-d">%s</p></section>') % (e(c.get("title", "")), opts, CP_DISCLOSURE)
+
+
 def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
     url = BASE + path
     full_title = h_title or ("%s | %s" % (title, NAME))
@@ -200,6 +217,7 @@ def tool_page(t):
 <h2>자주 묻는 질문</h2>
 <div class="faq">{faq_html}</div>
 </article>
+{coupang_html()}
 {ad('bottom')}
 <h2>함께 쓰면 좋은 도구</h2>
 <ul class="tools">{rel_html}</ul>
@@ -240,6 +258,7 @@ def index_page():
 {ad('top')}
 {''.join(groups)}
 <p id="noq" class="small" hidden>찾는 계산기가 없어요. 다른 말로 찾아보세요.</p>
+{coupang_html()}
 {ad('bottom')}
 {sisters_html()}
 <article class="content">{INDEX['content']}</article>

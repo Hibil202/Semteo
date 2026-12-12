@@ -628,6 +628,7 @@ def _privacy(cfg):
 <h2>3. 광고와 제3자 쿠키</h2><p>사이트는 Google AdSense 등 제3자 광고 서비스를 이용할 수 있습니다.</p>
 <ul><li>Google을 포함한 제3자 광고 사업자는 쿠키를 사용하여 이용자가 이 사이트나 다른 웹사이트를 방문한 기록을 바탕으로 광고를 게재합니다.</li>
 <li>Google은 광고 쿠키를 사용하여 이용자의 이 사이트 및 다른 사이트 방문 기록을 바탕으로 이용자에게 맞춤 광고를 제공할 수 있습니다.</li>
+<li>쿠팡 파트너스 상품 영역은 쿠팡(주)이 제공하며, 쿠팡이 상품 추천과 구매 확인을 위해 쿠키를 사용할 수 있습니다.</li>
 <li>이용자는 <a href="https://adssettings.google.com" rel="nofollow">Google 광고 설정</a>에서 맞춤 광고를 해제할 수 있으며, <a href="https://www.aboutads.info/choices/" rel="nofollow">aboutads.info</a>에서 다른 제3자 사업자의 맞춤 광고 쿠키 사용을 해제할 수 있습니다.</li>
 <li>Google이 데이터를 사용하는 방식은 <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow">Google 파트너 사이트 정책</a>에서 확인할 수 있습니다.</li></ul>
 <h2>4. 방문 통계</h2><p>사이트 개선을 위해 방문자 수 등 통계 도구를 이용할 수 있으며, 이 경우 개인을 식별할 수 없는 형태로만 집계됩니다.</p>
