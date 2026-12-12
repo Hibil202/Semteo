@@ -179,6 +179,7 @@ def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
 </div></footer>
 {js}
 <script src="/js/site.js?v={VER}" defer></script>
+<script src="https://hibil202.github.io/pwa-hint.js" data-name="셈터" defer></script>
 </body>
 </html>
 """
