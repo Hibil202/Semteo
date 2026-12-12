@@ -30,6 +30,35 @@ def _src_hash():
     return h.hexdigest()[:8]
 
 
+ICONS = {
+    "loan-interest": "🏦", "deposit-interest": "💰", "savings-interest": "🐷", "vat": "🧾", "year-end-tax": "📑",
+    "severance-pay": "💼", "hourly-wage": "⏱️", "unemployment-benefit": "🛟", "annual-leave": "🏖️", "weekly-holiday-pay": "🗓️",
+    "age": "🎂", "date-calculator": "📅", "percent": "％", "text-counter": "✍️", "pyeong": "📐", "internet-speed": "📶",
+}
+POPULAR = ["year-end-tax", "unemployment-benefit", "severance-pay", "loan-interest", "internet-speed", "weekly-holiday-pay"]
+SISTERS = [
+    ("https://hibil202.github.io/welfare-calculator/", "♿", "복지계산기",
+     "장애인 가구가 받을 수 있는 전기·가스·통신비·자동차세 감면을 한 번에 계산해요."),
+    ("https://hibil202.github.io/creator-toolkit/", "🎬", "HookCraft 크리에이터 툴킷",
+     "유튜브 썸네일 미리보기, 제목 점검, 쇼츠 대본 시간 계산을 무료로 해요."),
+]
+
+
+def icon(slug):
+    return '<i class="ic" aria-hidden="true">%s</i>' % ICONS.get(slug, "🧮")
+
+
+def tool_li(x):
+    return ('<li data-k="%s"><a href="/%s/">%s<b>%s</b><small>%s</small></a></li>'
+            % (e(x["name"] + " " + x["short"] + " " + x.get("title", "")), x["slug"], icon(x["slug"]), e(x["name"]), e(x["short"])))
+
+
+def sisters_html():
+    items = "".join('<li><a href="%s">%s<b>%s</b><small>%s</small></a></li>' % (u, '<i class="ic" aria-hidden="true">%s</i>' % ic, e(n), e(d))
+                    for u, ic, n, d in SISTERS)
+    return '<section class="sis"><h2>함께 쓰면 좋은 무료 도구</h2><ul class="tools">%s</ul></section>' % items
+
+
 VER = _src_hash()  # 파일이 바뀌면 주소가 바뀌어 브라우저가 새 파일을 받음
 
 
@@ -92,6 +121,8 @@ def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(url)}">
 <meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="{BASE}/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2f6fed">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css?v={VER}">
@@ -106,9 +137,11 @@ def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
 </main>
 <footer class="bot"><div class="in">
 <p><a href="/about/">사이트 소개</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
+<p class="sisl">다른 무료 도구: <a href="https://hibil202.github.io/welfare-calculator/">복지계산기</a><a href="https://hibil202.github.io/creator-toolkit/">HookCraft 크리에이터 툴킷</a></p>
 <p>{e(NAME)} · {e(TAG)}. 계산 결과는 참고용이며 실제 금액은 금융사·기관 안내를 따릅니다.</p>
 </div></footer>
 {js}
+<script src="/js/site.js?v={VER}" defer></script>
 </body>
 </html>
 """
@@ -154,12 +187,13 @@ def tool_page(t):
     path = "/%s/" % t["slug"]
     faq_html = "".join('<details><summary>%s</summary><p>%s</p></details>' % (e(q), a) for q, a in t["faq"])
     related = [x for x in TOOLS if x["slug"] in t.get("related", [])]
-    rel_html = "".join('<li><a href="/%s/"><b>%s</b><small>%s</small></a></li>' % (x["slug"], e(x["name"]), e(x["short"])) for x in related)
+    rel_html = "".join(tool_li(x) for x in related)
     body = f"""<p class="crumb"><a href="/">{e(NAME)}</a> › {e(t['name'])}</p>
-<h1>{e(t['h1'])}</h1>
+<h1 data-recent="{t['slug']}">{e(t['h1'])}</h1>
 <p class="lead">{e(t['lead'])}</p>
 {ad('top')}
 {tool_box(t)}
+<div class="share" data-slug="{t['slug']}"><button type="button" class="btn-sub" data-share>📤 이 계산기 공유하기</button><span class="share-msg" aria-live="polite"></span></div>
 {ad('middle')}
 <article class="content">
 {t['content']}
@@ -169,6 +203,8 @@ def tool_page(t):
 {ad('bottom')}
 <h2>함께 쓰면 좋은 도구</h2>
 <ul class="tools">{rel_html}</ul>
+<p class="more"><a href="/">계산기 16개 전체 보기 →</a></p>
+{sisters_html()}
 <p class="small">최종 확인일: {e(CFG['updated'])}</p>
 """
     strip = lambda s: html.unescape(__import__("re").sub("<[^>]+>", "", s))
@@ -186,20 +222,33 @@ def tool_page(t):
 
 
 def index_page():
+    by = {t["slug"]: t for t in TOOLS}
     groups = []
     for g in INDEX["groups"]:
-        items = "".join('<li><a href="/%s/"><b>%s</b><small>%s</small></a></li>' % (x["slug"], e(x["name"]), e(x["short"]))
-                        for x in TOOLS if x["group"] == g)
-        groups.append("<h2>%s</h2><ul class=\"tools\">%s</ul>" % (e(g), items))
-    body = f"""<h1>{e(INDEX['h1'])}</h1>
+        items = "".join(tool_li(x) for x in TOOLS if x["group"] == g)
+        groups.append('<section class="grp"><h2>%s</h2><ul class="tools">%s</ul></section>' % (e(g), items))
+    chips = "".join('<a class="chip" href="/%s/">%s %s</a>' % (s_, ICONS.get(s_, ""), e(by[s_]["name"].replace(" 계산기", "")))
+                    for s_ in POPULAR if s_ in by)
+    body = f"""<section class="hero">
+<h1>{e(INDEX['h1'])}</h1>
 <p class="lead">{e(INDEX['lead'])}</p>
+<label class="search"><span class="sr">계산기 찾기</span><input id="q" type="search" placeholder="🔍 무엇을 계산할까요? 예: 연말정산, 이자, 퇴직금" autocomplete="off"></label>
+<p class="pop-t">지금 많이 찾는 계산기</p>
+<div class="chips">{chips}</div>
+</section>
+<section id="recent" class="grp" hidden><h2>최근 쓴 계산기</h2><ul class="tools"></ul></section>
 {ad('top')}
 {''.join(groups)}
+<p id="noq" class="small" hidden>찾는 계산기가 없어요. 다른 말로 찾아보세요.</p>
 {ad('bottom')}
+{sisters_html()}
 <article class="content">{INDEX['content']}</article>
 """
     jsonld = [{"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": BASE + "/", "inLanguage": "ko",
-               "description": INDEX["desc"]}]
+               "description": INDEX["desc"]},
+              {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
+                  {"@type": "ListItem", "position": i + 1, "name": t["name"], "url": BASE + "/%s/" % t["slug"]}
+                  for i, t in enumerate(TOOLS)]}]
     write("/", layout("/", NAME, INDEX["desc"], body, jsonld, scripts=False, h_title="%s - %s" % (NAME, INDEX["title"])))
 
 
@@ -225,9 +274,31 @@ def extras():
     write("404.html", layout("/404.html", "페이지를 찾을 수 없어요", "요청한 페이지가 없습니다.",
                              '<h1>페이지를 찾을 수 없어요</h1><p><a href="/">전체 계산기 보기</a></p>', scripts=False))
     write(".nojekyll", "")
+    og_image()
     domain = BASE.replace("https://", "").replace("http://", "").strip("/")
     if domain and "example.com" not in domain and "github.io" not in domain and "pages.dev" not in domain:
         write("CNAME", domain + "\n")
+
+
+def og_image():
+    """공유할 때 보이는 대표 그림 (1200x630)."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return
+    fp = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
+    if not os.path.exists(fp):
+        return
+    im = Image.new("RGB", (1200, 630), "#2f6fed")
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((60, 60, 1140, 570), 40, fill="#ffffff")
+    big, mid, sm = (ImageFont.truetype(fp, n) for n in (120, 52, 36))
+    d.text((120, 120), NAME + ".", font=big, fill="#1b1f24")
+    d.text((120, 290), "자주 쓰는 생활 계산기, 한곳에", font=mid, fill="#1b1f24")
+    d.text((120, 380), "연말정산 · 실업급여 · 퇴직금 · 대출 이자", font=sm, fill="#5b6573")
+    d.text((120, 430), "주휴수당 · 연차 · 인터넷 속도 측정 등 16가지", font=sm, fill="#5b6573")
+    d.text((120, 500), "무료 · 가입 없이 바로", font=sm, fill="#2f6fed")
+    im.save(os.path.join(DIST, "og.png"), optimize=True)
 
 
 def main():
