@@ -107,7 +107,7 @@ def ad(slot):
     unit = CFG.get("adfit_units", {}).get(slot, "")
     if unit:
         return ('<div class="ad"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="%s" data-ad-width="320" data-ad-height="100"></ins>'
-                '<script async src="//t1.daumcdn.net/kas/static/ba.min.js"></script></div>') % e(unit)
+                '<script async src="https://t1.daumcdn.net/kas/static/ba.min.js"></script></div>') % e(unit)
     return '<div class="ad"></div>'
 
 
@@ -145,6 +145,7 @@ def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
 <head>
 {ga4_html()}
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
