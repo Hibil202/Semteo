@@ -176,6 +176,96 @@
     else show(rows([['월급 (세전)', C.won(r.monthly), true], ['연봉 환산 (세전)', C.won(r.yearly)], ['주휴수당 (1주)', C.won(r.weeklyHolidayPay)]].concat(base)));
   };
 
+  H.holiday = function () {
+    var h = money('amount'), w;
+    if (checked('hmode') === 'days') w = money('days') * money('hours'); else w = money('weekly');
+    var r = C.weeklyHoliday(h, w);
+    if (!r) return msg('시급과 근로시간을 입력해 주세요.');
+    var out = [];
+    if (!r.eligible) out.push(['주휴수당', '대상 아님 (주 15시간 미만)', true]);
+    else {
+      out.push(['1주 주휴수당', C.won(r.weeklyPay), true]);
+      out.push(['한 달 주휴수당 (평균 4.345주)', C.won(r.monthlyPay)]);
+      out.push(['주휴시간', C.num(r.holidayHours, 2) + '시간']);
+    }
+    out.push(['1주 급여 (주휴 포함)', C.won(r.weeklyTotal)]);
+    out.push(['한 달 급여 (주휴 포함, 세전)', C.won(r.monthlyTotal) + ' (월 ' + r.monthlyHours + '시간)']);
+    var html = rows(out);
+    var yr = new Date().getFullYear(), mw = C.MIN_WAGE[yr], mw2 = C.MIN_WAGE[yr + 1];
+    if (mw && h < mw) html = '<p class="warn">' + yr + '년 최저시급(' + C.won(mw) + ')보다 낮아요. 수습 등 예외가 아니라면 최저시급 이상 받아야 해요.</p>' + html;
+    else if (mw2 && h < mw2) html += '<p class="note">' + (yr + 1) + '년 1월 1일부터 최저시급은 ' + C.won(mw2) + '이에요.</p>';
+    show(html);
+  };
+
+  H.leave = function () {
+    var r = C.annualLeave(val('hire'), val('base'));
+    if (!r) return msg('입사일과 기준일을 확인해 주세요. 기준일은 입사일보다 뒤여야 해요.');
+    var out = [];
+    if (r.firstYear) {
+      out.push(['지금까지 생긴 연차', r.current + '일', true]);
+      out.push(['근속', C.num(r.serviceDays, 0) + '일째 (1년 미만)']);
+      out.push(['다음 연차 생기는 날', C.fmtDate(r.nextDate) + ' · ' + r.nextDays + '일']);
+    } else {
+      out.push(['올해 연차', r.current + '일', true]);
+      out.push(['근속', r.years + '년 (' + C.num(r.serviceDays, 0) + '일째)']);
+      out.push(['쓸 수 있는 기간', C.fmtDate(r.periodFrom) + ' ~ ' + C.fmtDate(r.periodTo)]);
+      out.push(['다음 연차', C.fmtDate(r.nextDate) + ' · ' + r.nextDays + '일']);
+    }
+    var pay = money('dailypay'), unused = money('unused');
+    if (pay > 0 && unused > 0) out.push(['미사용 연차수당 (세전)', C.won(pay * unused), true]);
+    var html = rows(out);
+    html += '<table class="sched"><thead><tr><th>근속</th><th>생기는 날</th><th>연차</th></tr></thead><tbody>';
+    r.table.slice(0, 11).forEach(function (x, i) {
+      html += '<tr' + (i >= 5 ? ' class="more" hidden' : '') + '><td>' + x.year + '년</td><td>' + x.date.y + '.' + x.date.m + '.' + x.date.d + '</td><td>' + x.days + '일</td></tr>';
+    });
+    html += '<tr class="more" hidden><td>21년 이상</td><td>' + r.table[20].date.y + '.' + r.table[20].date.m + '.' + r.table[20].date.d + '~</td><td>25일</td></tr>';
+    html += '</tbody></table><button type="button" class="btn-sub" id="showall">근속 21년까지 보기</button>';
+    show(html);
+    var b = $('showall');
+    if (b) b.onclick = function () { Array.prototype.forEach.call(document.querySelectorAll('tr.more'), function (t) { t.hidden = false; }); b.remove(); };
+  };
+
+  H.unemp = function () {
+    var r = C.unemployment(val('last'), money('wage3'), +val('insured'), $('senior') && $('senior').checked, money('dhours'));
+    if (!r) return msg('마지막 근무일과 퇴직 전 3개월 임금을 입력해 주세요.');
+    if (r.unsupported) return msg(r.year + '년 퇴사는 이 계산기에서 지원하지 않아요. 2025~2027년 퇴사 기준으로 계산합니다.');
+    var why = r.applied === 'floor' ? '하한액 적용' : r.applied === 'cap' ? '상한액 적용' : '평균임금의 60%';
+    var html = rows([
+      ['1일 구직급여', C.won(r.daily) + ' (' + why + ')', true],
+      ['받는 기간', r.days + '일', true],
+      ['총 예상 수령액', C.won(r.total), true],
+      ['4주(28일)마다 받는 돈', C.won(r.per28)],
+      ['1일 평균임금', C.won(r.baseDaily)],
+      [r.year + '년 퇴사 기준 하한 · 상한', C.won(r.floor) + ' · ' + C.won(r.cap)]
+    ]);
+    if (!r.confirmed) html = '<p class="warn">2027년 상한액은 아직 고쳐지지 않아 현행 68,100원으로 계산했어요. 정부 개편안대로 바뀌면 평균임금이 높은 분은 더 받을 수 있어요.</p>' + html;
+    show(html);
+  };
+
+  H.yeartax = function () {
+    var o = {};
+    ['salary', 'paid', 'pension', 'health', 'credit', 'debit', 'pensionSave', 'rent', 'insurance', 'medical', 'edu', 'donation'].forEach(function (k) { o[k] = money(k); });
+    o.people = money('people'); o.kids = money('kids'); o.childCredit = money('childCredit');
+    var r = C.yearEndTax(o);
+    if (!r) return msg('총급여를 입력해 주세요.');
+    var out = [];
+    if (r.paid > 0) {
+      out.push([r.refundTotal >= 0 ? '예상 환급액 (지방세 포함)' : '예상 추가 납부액 (지방세 포함)', C.won(Math.abs(r.refundTotal)), true]);
+    }
+    out.push(['결정세액 (소득세)', C.won(r.determined), r.paid > 0 ? false : true]);
+    out.push(['지방소득세 (10%)', C.won(r.localTax)]);
+    if (r.paid > 0) out.push(['이미 낸 소득세', C.won(r.paid)]);
+    out.push(['과세표준', C.won(r.result.base)]);
+    out.push(['산출세액', C.won(r.result.calcTax)]);
+    out.push(['세액공제 합계', C.won(Math.min(r.result.credits, r.result.calcTax))]);
+    out.push(['신용카드 등 소득공제', C.won(r.card.value) + (r.card.raw > r.card.limit ? ' (한도)' : '')]);
+    out.push(['실효세율', C.num(r.effectiveRate, 2) + '%']);
+    out.push(['적용 방식', r.result.special ? '특별공제 (보험료·의료비 등)' : '표준세액공제 13만 원']);
+    var html = rows(out);
+    if (!(r.paid > 0)) html += '<p class="note">이미 낸 소득세(원천징수 합계)를 넣으면 환급액이 나와요.</p>';
+    show(html);
+  };
+
   function run() {
     var form = document.querySelector('form.calc');
     if (!form) return;
@@ -196,6 +286,16 @@
     Array.prototype.forEach.call(taxSel, function (el) {
       el.addEventListener('change', function () { var c = $('taxcustom'); if (c) c.disabled = checked('tax') !== 'custom'; });
     });
+    var est = $('estimate');
+    if (est) est.onclick = function () {
+      var e = C.insuranceEstimate(money('salary'));
+      $('pension').value = e.pension; $('health').value = e.health;
+      ['pension', 'health'].forEach(function (k) { $(k).dispatchEvent(new Event('input', { bubbles: true })); });
+    };
+    var hm = form.querySelectorAll('input[name=hmode]');
+    function hmSync() { var d = checked('hmode') === 'days'; ['days', 'hours'].forEach(function (k) { if ($(k)) $(k).disabled = !d; }); if ($('weekly')) $('weekly').disabled = d; }
+    Array.prototype.forEach.call(hm, function (el) { el.addEventListener('change', hmSync); });
+    if (hm.length) hmSync();
     fn();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();

@@ -205,6 +205,167 @@
     return { hours: h.hours, holiday: h.holiday, hourly: (+monthly) / h.hours };
   };
 
+  /* ---------- 12. 최저임금 · 주휴수당 ---------- */
+  C.MIN_WAGE = { 2025: 10030, 2026: 10320, 2027: 10700 }; // 고용노동부 고시
+  C.weeklyHoliday = function (hourly, weeklyHours) {
+    var w = +weeklyHours, h = +hourly;
+    if (!(w > 0) || !(h > 0)) return null;
+    var eligible = w >= 15;
+    var hh = eligible ? Math.min(w, 40) / 40 * 8 : 0;
+    var weekly = h * hh;
+    return { eligible: eligible, holidayHours: hh, weeklyPay: weekly,
+      monthlyPay: weekly * C.WEEKS_PER_MONTH, weeklyWage: h * w,
+      weeklyTotal: h * w + weekly, monthlyHours: C.monthlyHours(w).hours,
+      monthlyTotal: h * C.monthlyHours(w).hours };
+  };
+
+  /* ---------- 13. 연차 (근로기준법 제60조, 입사일 기준) ---------- */
+  C.leaveForYears = function (y) { return y < 1 ? 0 : Math.min(25, 15 + Math.floor((y - 1) / 2)); };
+  C.annualLeave = function (hireStr, baseStr) {
+    var h = parseDate(hireStr), b = parseDate(baseStr);
+    if (!h || !b || b.n < h.n) return null;
+    var years = 0; while (addMonths(h, 12 * (years + 1)).n <= b.n) years++;
+    var months = 0; while (months < 11 && addMonths(h, months + 1).n <= b.n && addMonths(h, months + 1).n < addMonths(h, 12).n) months++;
+    var r = { years: years, serviceDays: b.n - h.n + 1 };
+    if (years < 1) {
+      r.firstYear = true; r.current = months; r.monthlyAccrued = months;
+      r.nextDate = months < 11 ? addMonths(h, months + 1) : addMonths(h, 12);
+      r.nextDays = months < 11 ? 1 : 15;
+    } else {
+      r.firstYear = false; r.current = C.leaveForYears(years);
+      r.periodFrom = addMonths(h, 12 * years); r.periodTo = fromDayNumber(addMonths(h, 12 * (years + 1)).n - 1);
+      r.nextDate = addMonths(h, 12 * (years + 1)); r.nextDays = C.leaveForYears(years + 1);
+    }
+    r.table = [];
+    for (var k = 1; k <= 21; k++) r.table.push({ year: k, date: addMonths(h, 12 * k), days: C.leaveForYears(k) });
+    return r;
+  };
+
+  /* ---------- 14. 실업급여(구직급여) ---------- */
+  /* cap: 1일 상한액, minWage: 그해 최저시급. 하한액 = 최저시급 × 80% × 1일 소정근로시간(최대 8) */
+  C.UI_LIMITS = {
+    2025: { cap: 66000, minWage: 10030, confirmed: true },
+    2026: { cap: 68100, minWage: 10320, confirmed: true },
+    2027: { cap: 68100, minWage: 10700, confirmed: false } // 상한액 개정 예정(고용노동부 개편안)
+  };
+  C.UI_DAYS = { // [1년 미만, 1~3년, 3~5년, 5~10년, 10년 이상]
+    normal: [120, 150, 180, 210, 240],
+    senior: [120, 180, 210, 240, 270] // 50세 이상 · 장애인
+  };
+  C.unemployment = function (lastStr, wage3, insuredIdx, senior, dailyHours) {
+    var l = parseDate(lastStr), w = +wage3;
+    if (!l || !(w > 0)) return null;
+    var retire = fromDayNumber(l.n + 1), from = addMonths(retire, -3);
+    var days = retire.n - from.n;
+    var year = retire.y;
+    var lim = C.UI_LIMITS[year] || (year > 2027 ? C.UI_LIMITS[2027] : null);
+    if (!lim) return { unsupported: true, year: year };
+    var hrs = Math.min(8, Math.max(1, +dailyHours || 8));
+    var base = w / days;                         // 기초일액(평균임금)
+    var floor = Math.floor(lim.minWage * 0.8 * hrs);
+    var daily = Math.min(Math.floor(base * 0.6), lim.cap);
+    var applied = 'rate';
+    if (daily === lim.cap && base * 0.6 > lim.cap) applied = 'cap';
+    if (daily < floor) { daily = floor; applied = 'floor'; }
+    var idx = Math.max(0, Math.min(4, +insuredIdx || 0));
+    var nDays = (senior ? C.UI_DAYS.senior : C.UI_DAYS.normal)[idx];
+    return { year: year, periodFrom: from, periodTo: l, periodDays: days, baseDaily: base,
+      daily: daily, floor: floor, cap: lim.cap, applied: applied, confirmed: lim.confirmed,
+      days: nDays, total: daily * nDays, per28: daily * 28 };
+  };
+
+  /* ---------- 15. 연말정산 예상 (근로소득만 있는 경우, 2026년 귀속) ---------- */
+  C.earnedDeduction = function (s) {
+    var d;
+    if (s <= 5e6) d = s * 0.7;
+    else if (s <= 15e6) d = 3.5e6 + (s - 5e6) * 0.4;
+    else if (s <= 45e6) d = 7.5e6 + (s - 15e6) * 0.15;
+    else if (s <= 1e8) d = 12e6 + (s - 45e6) * 0.05;
+    else d = 14.75e6 + (s - 1e8) * 0.02;
+    return Math.floor(Math.min(d, 2e7));
+  };
+  C.TAX_BRACKETS = [ // [상한, 세율, 누진공제]
+    [14e6, 0.06, 0], [5e7, 0.15, 1.26e6], [8.8e7, 0.24, 5.76e6], [1.5e8, 0.35, 15.44e6],
+    [3e8, 0.38, 19.94e6], [5e8, 0.40, 25.94e6], [1e9, 0.42, 35.94e6], [Infinity, 0.45, 65.94e6]];
+  C.incomeTax = function (base) {
+    if (!(base > 0)) return 0;
+    for (var i = 0; i < C.TAX_BRACKETS.length; i++) {
+      var b = C.TAX_BRACKETS[i];
+      if (base <= b[0]) return Math.floor(base * b[1] - b[2]);
+    }
+    return 0;
+  };
+  C.earnedTaxCredit = function (calcTax, s) {
+    var c = calcTax <= 1.3e6 ? calcTax * 0.55 : 715000 + (calcTax - 1.3e6) * 0.3;
+    var lim;
+    if (s <= 33e6) lim = 740000;
+    else if (s <= 7e7) lim = Math.max(660000, 740000 - (s - 33e6) * 0.008);
+    else if (s <= 1.2e8) lim = Math.max(500000, 660000 - (s - 7e7) / 2);
+    else lim = Math.max(200000, 500000 - (s - 1.2e8) / 2);
+    return Math.floor(Math.min(c, lim));
+  };
+  C.childTaxCredit = function (n) {
+    n = Math.max(0, Math.floor(+n || 0));
+    if (n === 0) return 0; if (n === 1) return 250000;
+    return 550000 + (n - 2) * 400000;
+  };
+  C.cardDeduction = function (s, credit, debit, kids) {
+    credit = +credit || 0; debit = +debit || 0;
+    var thr = s * 0.25;
+    var cEx = Math.max(0, credit - thr);
+    var dEx = Math.max(0, debit - Math.max(0, thr - credit));
+    var raw = cEx * 0.15 + dEx * 0.3;
+    var k = Math.max(0, Math.floor(+kids || 0));
+    var lim = s <= 7e7 ? 3e6 + Math.min(k, 2) * 5e5 : 2.5e6 + Math.min(k, 2) * 2.5e5;
+    return { raw: Math.floor(raw), limit: lim, value: Math.floor(Math.min(raw, lim)), threshold: thr };
+  };
+  /* o: salary, paid, people, kids, childCredit, pension, health, credit, debit,
+        pensionSave, rent, insurance, medical, edu, donation */
+  C.yearEndTax = function (o) {
+    var s = +o.salary; if (!(s > 0)) return null;
+    var f = function (k) { var v = +o[k]; return v > 0 ? v : 0; };
+    var earned = s - C.earnedDeduction(s);
+    var people = Math.max(1, Math.floor(+o.people || 1));
+    var personal = people * 1.5e6;
+    var card = C.cardDeduction(s, f('credit'), f('debit'), f('kids'));
+    var common = personal + f('pension') + card.value;
+    var eCredit, child = C.childTaxCredit(f('childCredit'));
+    var pRate = s <= 5.5e7 ? 0.15 : 0.12;
+    var pensionCr = Math.floor(Math.min(f('pensionSave'), 9e6) * pRate);
+    var rentCr = s <= 8e7 ? Math.floor(Math.min(f('rent'), 1e7) * (s <= 5.5e7 ? 0.17 : 0.15)) : 0;
+    var insCr = Math.floor(Math.min(f('insurance'), 1e6) * 0.12);
+    var medCr = Math.floor(Math.max(0, f('medical') - s * 0.03) * 0.15);
+    var eduCr = Math.floor(f('edu') * 0.15);
+    var don = f('donation');
+    var donCr = Math.floor(Math.min(don, 1e7) * 0.15 + Math.max(0, don - 1e7) * 0.3);
+    var special = insCr + medCr + eduCr + donCr;
+    function path(useSpecial) {
+      var base = Math.max(0, earned - common - (useSpecial ? f('health') : 0));
+      base = Math.floor(base);
+      var tax = C.incomeTax(base);
+      var ec = C.earnedTaxCredit(tax, s);
+      var credits = ec + child + pensionCr + (useSpecial ? special + rentCr : 130000);
+      var det = Math.max(0, tax - credits);
+      return { base: base, calcTax: tax, earnedCredit: ec, credits: credits, determined: det,
+        special: useSpecial };
+    }
+    var A = path(true), B = path(false);
+    var best = B.determined < A.determined ? B : A;
+    var paid = f('paid');
+    var det = best.determined, local = Math.floor(det * 0.1);
+    return { salary: s, earnedIncome: earned, personal: personal, card: card,
+      childCredit: child, pensionCredit: pensionCr, rentCredit: rentCr, specialCredit: special,
+      result: best, other: best === A ? B : A, determined: det, localTax: local,
+      paid: paid, refund: paid - det, refundLocal: Math.floor(paid * 0.1) - local,
+      refundTotal: (paid - det) + (Math.floor(paid * 0.1) - local),
+      effectiveRate: det / s * 100 };
+  };
+  /* 4대보험 근로자 부담분 대략 추정(2026년 요율, 상한 미반영) */
+  C.insuranceEstimate = function (s) {
+    s = +s || 0;
+    return { pension: Math.round(s * 0.0475), health: Math.round(s * (0.03595 + 0.004724 + 0.009)) };
+  };
+
   /* ---------- 숫자 표시 ---------- */
   C.won = function (v) {
     if (v === null || v === undefined || isNaN(v)) return '-';

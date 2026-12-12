@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연차 계산기 - 입사일 기준 연차 일수·1년 미만 월차·연차수당 계산 | 셈터</title>
+<meta name="description" content="입사일과 기준일만 넣으면 근로기준법 기준으로 지금 쓸 수 있는 연차 일수, 1년 미만 월차, 근속연수별 연차, 미사용 연차수당을 계산합니다.">
+<link rel="canonical" href="https://hibil202.github.io/Semteo/annual-leave/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="셈터">
+<meta property="og:title" content="연차 계산기 - 입사일 기준 연차 일수·1년 미만 월차·연차수당 계산 | 셈터">
+<meta property="og:description" content="입사일과 기준일만 넣으면 근로기준법 기준으로 지금 쓸 수 있는 연차 일수, 1년 미만 월차, 근속연수별 연차, 미사용 연차수당을 계산합니다.">
+<meta property="og:url" content="https://hibil202.github.io/Semteo/annual-leave/">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#2f6fed">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css?v=20261212">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "연차 계산기", "url": "https://hibil202.github.io/Semteo/annual-leave/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "All", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "입사일과 기준일만 넣으면 근로기준법 기준으로 지금 쓸 수 있는 연차 일수, 1년 미만 월차, 근속연수별 연차, 미사용 연차수당을 계산합니다."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "딱 1년 일하고 그만두면 15일을 받나요?", "acceptedAnswer": {"@type": "Answer", "text": "대법원은 1년 근로를 마친 다음 날까지 근로관계가 이어져야 15일이 생긴다고 봐요. 1년 계약직이 계약 기간만 채우고 끝나면 1년 미만 월차 11일만 받습니다."}}, {"@type": "Question", "name": "1년 미만 월차와 1년 후 15일은 따로인가요?", "acceptedAnswer": {"@type": "Answer", "text": "네, 따로예요. 입사 첫 1년 동안 최대 11일, 1년이 되면 15일이 새로 생겨 2년 동안 최대 26일을 쓸 수 있어요."}}, {"@type": "Question", "name": "아르바이트도 연차가 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "주 15시간 이상 일하고 5인 이상 사업장이면 아르바이트도 연차가 생겨요. 일하는 시간이 짧으면 시간 비례로 줄어요."}}, {"@type": "Question", "name": "출근율 80%가 안 되면요?", "acceptedAnswer": {"@type": "Answer", "text": "1년 출근율이 80% 미만이면 15일 대신 그 해에 개근한 달마다 1일씩 생겨요."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "셈터", "item": "https://hibil202.github.io/Semteo/"}, {"@type": "ListItem", "position": 2, "name": "연차 계산기", "item": "https://hibil202.github.io/Semteo/annual-leave/"}]}</script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="logo" href="../">셈터<span>.</span></a>
+<nav class="top"><a href="../">전체 계산기</a><a href="../about/">소개</a></nav></div></header>
+<main>
+<p class="crumb"><a href="../">셈터</a> › 연차 계산기</p>
+<h1>연차 계산기</h1>
+<p class="lead">입사일만 넣으면 올해 연차가 며칠인지, 다음 연차는 언제 생기는지 알려 드려요.</p>
+<div class="ad"></div>
+<div class="card">
+<form class="calc" data-tool="leave" onsubmit="return false">
+<div class="row"><label class="f"><span class="t">입사일</span><input id="hire" type="date" value="2024-03-04"></label>
+<label class="f"><span class="t">기준일 (보통 오늘)</span><input id="base" type="date" data-today></label></div>
+<div class="row"><label class="f"><span class="t">1일 통상임금 (원, 선택)</span><input id="dailypay" class="money" type="text" inputmode="numeric" value=""></label>
+<label class="f"><span class="t">못 쓴 연차 일수 (선택)</span><input id="unused" type="text" inputmode="decimal" value=""></label></div>
+<button class="btn" type="submit">계산하기</button>
+<div id="result" aria-live="polite" hidden></div>
+</form>
+</div>
+<div class="ad"></div>
+<article class="content">
+<h2>연차가 생기는 규칙 (근로기준법 제60조)</h2>
+<ul><li><b>입사 1년 미만:</b> 한 달을 개근할 때마다 1일씩, 최대 11일이 생겨요. 이 연차는 입사일로부터 1년 안에 써야 해요.</li>
+<li><b>1년 근무 후:</b> 1년 동안 80% 이상 출근했다면 15일이 생겨요.</li>
+<li><b>3년 이상:</b> 처음 1년을 넘은 뒤 2년마다 1일씩 늘어나 최대 25일까지 생겨요.</li></ul>
+<table><thead><tr><th>근속</th><th>연차</th><th>근속</th><th>연차</th></tr></thead><tbody>
+<tr><td>1~2년</td><td>15일</td><td>11~12년</td><td>20일</td></tr>
+<tr><td>3~4년</td><td>16일</td><td>13~14년</td><td>21일</td></tr>
+<tr><td>5~6년</td><td>17일</td><td>15~16년</td><td>22일</td></tr>
+<tr><td>7~8년</td><td>18일</td><td>17~18년</td><td>23일</td></tr>
+<tr><td>9~10년</td><td>19일</td><td>19~20년</td><td>24일</td></tr>
+<tr><td colspan="2"></td><td>21년 이상</td><td>25일</td></tr></tbody></table>
+<h2>연차수당</h2>
+<div class="formula">미사용 연차수당 = 1일 통상임금 × 못 쓴 연차 일수<br>
+1일 통상임금 = 통상 시급 × 하루 소정근로시간 (보통 8시간)</div>
+<p>회사가 법에 맞게 연차 사용을 촉진(서면 안내)했는데도 쓰지 않았다면 수당이 없을 수 있어요. 퇴사할 때 남은 연차는 수당으로 정산받습니다.</p>
+<h2>예시</h2>
+<p>2024년 3월 4일 입사했다면 2025년 3월 4일까지 월차 11일, 그날 15일이 생기고, 2027년 3월 4일(근속 3년)에는 16일이 생겨요. 통상 시급이 12,000원인 사람이 5일을 못 썼다면 연차수당은 12,000원 × 8시간 × 5일 = 48만 원이에요.</p>
+<h2>알아 둘 점</h2>
+<p>상시 근로자 5명 미만 사업장은 연차 규정이 적용되지 않아요. 회사가 입사일 대신 회계연도(1월 1일) 기준으로 연차를 주기도 하는데, 퇴사할 때는 입사일 기준보다 적게 받지 않도록 정산해야 해요.</p>
+<p class="small">기준: 근로기준법 제60조·제61조. 계산기는 입사일 기준, 매달 개근을 가정합니다.</p>
+<h2>자주 묻는 질문</h2>
+<div class="faq"><details><summary>딱 1년 일하고 그만두면 15일을 받나요?</summary><p>대법원은 1년 근로를 마친 다음 날까지 근로관계가 이어져야 15일이 생긴다고 봐요. 1년 계약직이 계약 기간만 채우고 끝나면 1년 미만 월차 11일만 받습니다.</p></details><details><summary>1년 미만 월차와 1년 후 15일은 따로인가요?</summary><p>네, 따로예요. 입사 첫 1년 동안 최대 11일, 1년이 되면 15일이 새로 생겨 2년 동안 최대 26일을 쓸 수 있어요.</p></details><details><summary>아르바이트도 연차가 있나요?</summary><p>주 15시간 이상 일하고 5인 이상 사업장이면 아르바이트도 연차가 생겨요. 일하는 시간이 짧으면 시간 비례로 줄어요.</p></details><details><summary>출근율 80%가 안 되면요?</summary><p>1년 출근율이 80% 미만이면 15일 대신 그 해에 개근한 달마다 1일씩 생겨요.</p></details></div>
+</article>
+<div class="ad"></div>
+<h2>함께 쓰면 좋은 계산기</h2>
+<ul class="tools"><li><a href="../severance-pay/"><b>퇴직금 계산기</b><small>평균임금으로 예상 퇴직금 계산</small></a></li><li><a href="../date-calculator/"><b>날짜 계산기 · 디데이</b><small>D-day, 두 날짜 사이, 100일</small></a></li><li><a href="../weekly-holiday-pay/"><b>주휴수당 계산기</b><small>알바 주휴수당과 주급·월급</small></a></li></ul>
+<p class="small">최종 확인일: 2026-12-12</p>
+
+</main>
+<footer class="bot"><div class="in">
+<p><a href="../about/">사이트 소개</a><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../contact/">문의</a></p>
+<p>셈터 · 생활·금융 계산기 모음. 계산 결과는 참고용이며 실제 금액은 금융사·기관 안내를 따릅니다.</p>
+</div></footer>
+<script src="../js/calc.js?v=20261212" defer></script><script src="../js/ui.js?v=20261212" defer></script>
+</body>
+</html>
