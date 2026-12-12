@@ -80,6 +80,18 @@ def head_extra():
     return "\n".join(out)
 
 
+def ga4_html():
+    """구글 애널리틱스 4. config.json 의 google_analytics 값이 있으면 모든 페이지 <head> 맨 앞에 넣음."""
+    ga = CFG.get("google_analytics")
+    if not ga:
+        return ""
+    ga = e(ga)
+    return ('<!-- Google tag (gtag.js) · GA4 %s -->\n'
+            '<script async src="https://www.googletagmanager.com/gtag/js?id=%s"></script>\n'
+            '<script>\nwindow.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\n'
+            "gtag('js', new Date());\ngtag('config', '%s');\nwindow.__GA4_STATIC = true;\n</script>" % (ga, ga, ga))
+
+
 def ad(slot):
     """광고 자리. 설정에 ID가 없으면 빈 칸(화면에 안 보임)."""
     client = CFG.get("adsense_client")
@@ -129,6 +141,7 @@ def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
     return f"""<!doctype html>
 <html lang="ko">
 <head>
+{ga4_html()}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(full_title)}</title>
