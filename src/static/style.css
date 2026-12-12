@@ -67,3 +67,37 @@ form.calc details.more-in summary{font-weight:700;cursor:pointer;font-size:15px}
 form.calc details.more-in[open] summary{margin-bottom:12px}
 form.calc #estimate{margin:0 0 14px}
 form.calc input:disabled{opacity:.5}
+/* 인터넷 속도 측정 */
+.sp fieldset{border:0;padding:0;margin:0 0 12px}
+.sp legend{font-size:14px;color:var(--sub);margin-bottom:8px}
+.sp-type{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sp-type label{display:block;cursor:pointer}
+.sp-type input{position:absolute;opacity:0;pointer-events:none}
+.sp-type span{display:block;text-align:center;padding:12px 8px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--bg)}
+.sp-type input:checked+span{border-color:var(--brand);background:var(--hl);color:var(--brand)}
+.sp-type input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+.sp-type input:disabled+span{opacity:.6}
+.sp-warn{background:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+.sp-live{text-align:center;padding:14px 0 16px}
+.sp-num b{font-size:56px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--brand)}
+.sp-num span{font-size:16px;color:var(--sub);margin-left:6px}
+.sp-phase{color:var(--sub);font-size:14px;margin-top:4px;min-height:1.4em}
+.sp-bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
+.sp-bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .4s}
+.btn.stop{background:var(--sub)}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.sp-grid>div,.sp-sum>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sp-grid>div.hl{background:var(--hl);border-color:transparent}
+.sp-grid small,.sp-sum small{display:block;color:var(--sub);font-size:13px}
+.sp-grid b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.sp-grid span{color:var(--sub);font-size:13px;margin-left:4px}
+.sp-uses{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sp-chip{font-size:13px;padding:5px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.sp-h{margin-top:0}
+.sp-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sp-sum b{display:block;font-size:22px;font-weight:800}
+.sp-sum span{font-size:12px;color:var(--sub)}
+.sp-table td,.sp-table th{text-align:center;padding:7px 4px}
+.sp-table th small{font-weight:400;color:var(--sub)}
+.sp-tag{font-size:12px;padding:2px 7px;border-radius:99px;background:var(--hl);color:var(--brand);white-space:nowrap}
+.sp-tag.cell{background:var(--warn);color:var(--text)}

@@ -63,7 +63,12 @@ def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
     ld = ""
     if jsonld:
         ld = "\n".join('<script type="application/ld+json">%s</script>' % json.dumps(x, ensure_ascii=False) for x in jsonld)
-    js = ('<script src="/js/calc.js?v=%s" defer></script><script src="/js/ui.js?v=%s" defer></script>' % (VER, VER)) if scripts else ""
+    if scripts == "speed":
+        js = '<script type="module" src="/js/speed.js?v=%s"></script>' % VER
+    elif scripts:
+        js = '<script src="/js/calc.js?v=%s" defer></script><script src="/js/ui.js?v=%s" defer></script>' % (VER, VER)
+    else:
+        js = ""
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -124,6 +129,18 @@ def write(path, content):
         f.write(content)
 
 
+def tool_box(t):
+    if t.get("custom"):  # 계산 버튼 없이 페이지가 직접 만든 화면 (예: 속도 측정)
+        return t["form"]
+    return f"""<div class="card">
+<form class="calc" data-tool="{t['tool']}" onsubmit="return false">
+{t['form']}
+<button class="btn" type="submit">계산하기</button>
+<div id="result" aria-live="polite" hidden></div>
+</form>
+</div>"""
+
+
 def tool_page(t):
     path = "/%s/" % t["slug"]
     faq_html = "".join('<details><summary>%s</summary><p>%s</p></details>' % (e(q), a) for q, a in t["faq"])
@@ -133,13 +150,7 @@ def tool_page(t):
 <h1>{e(t['h1'])}</h1>
 <p class="lead">{e(t['lead'])}</p>
 {ad('top')}
-<div class="card">
-<form class="calc" data-tool="{t['tool']}" onsubmit="return false">
-{t['form']}
-<button class="btn" type="submit">계산하기</button>
-<div id="result" aria-live="polite" hidden></div>
-</form>
-</div>
+{tool_box(t)}
 {ad('middle')}
 <article class="content">
 {t['content']}
@@ -147,14 +158,14 @@ def tool_page(t):
 <div class="faq">{faq_html}</div>
 </article>
 {ad('bottom')}
-<h2>함께 쓰면 좋은 계산기</h2>
+<h2>함께 쓰면 좋은 도구</h2>
 <ul class="tools">{rel_html}</ul>
 <p class="small">최종 확인일: {e(CFG['updated'])}</p>
 """
     strip = lambda s: html.unescape(__import__("re").sub("<[^>]+>", "", s))
     jsonld = [
         {"@context": "https://schema.org", "@type": "WebApplication", "name": t["h1"], "url": BASE + path,
-         "applicationCategory": "UtilitiesApplication", "operatingSystem": "All", "inLanguage": "ko",
+         "applicationCategory": t.get("category", "UtilitiesApplication"), "operatingSystem": "All", "inLanguage": "ko",
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": t["desc"]},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for q, a in t["faq"]]},
@@ -162,7 +173,7 @@ def tool_page(t):
             {"@type": "ListItem", "position": 1, "name": NAME, "item": BASE + "/"},
             {"@type": "ListItem", "position": 2, "name": t["name"], "item": BASE + path}]},
     ]
-    write(path, layout(path, t["title"], t["desc"], body, jsonld))
+    write(path, layout(path, t["title"], t["desc"], body, jsonld, scripts=t.get("scripts", True)))
 
 
 def index_page():
