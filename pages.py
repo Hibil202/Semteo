@@ -149,7 +149,7 @@ TOOLS = [
 ("퇴사 전 마지막 3개월 월급이 줄었으면 손해인가요?", "육아휴직·병가 등 법에서 정한 기간은 평균임금 계산에서 빼고 계산하도록 되어 있어요. 일반적인 감봉은 그대로 반영됩니다."),
 ("퇴직금에도 세금이 붙나요?", "네, 퇴직소득세가 붙어요. 근속연수가 길수록 공제가 커서 일반 소득보다는 세 부담이 낮은 편입니다."),
 ],
-"related": ["hourly-wage", "age", "date-calculator"],
+"related": ["unemployment-benefit", "annual-leave", "hourly-wage"],
 },
 # ---------------------------------------------------------------- 시급 월급
 {
@@ -181,7 +181,7 @@ TOOLS = [
 ("세후 실수령액도 나오나요?", "이 계산기는 세전 금액이에요. 4대보험과 소득세는 고용 형태·부양가족에 따라 달라집니다."),
 ("하루라도 결근하면 주휴수당이 없나요?", "그 주에 정해진 근무일을 모두 나와야 그 주의 주휴수당이 생겨요. 지각·조퇴는 결근이 아니라서 주휴수당에 영향이 없습니다."),
 ],
-"related": ["severance-pay", "percent", "vat"],
+"related": ["weekly-holiday-pay", "severance-pay", "year-end-tax"],
 },
 # ---------------------------------------------------------------- 부가세
 {
@@ -347,12 +347,208 @@ TOOLS = [
 ],
 "related": ["percent", "loan-interest", "text-counter"],
 },
+# ---------------------------------------------------------------- 연말정산
+{
+"slug": "year-end-tax", "tool": "yeartax", "group": "돈 · 금융",
+"name": "연말정산 환급 계산기", "short": "2026년 귀속 예상 환급액·추가 납부액",
+"title": "연말정산 환급 계산기 2026년 귀속 - 예상 환급액·결정세액 미리 계산",
+"h1": "연말정산 환급 계산기 (2026년 귀속)",
+"desc": "총급여, 이미 낸 소득세, 부양가족, 카드 사용액, 연금저축, 월세, 의료비를 넣으면 2027년 1~2월 연말정산 예상 환급액과 결정세액을 계산합니다. 2026년 귀속 세법 기준.",
+"lead": "2027년 1~2월에 하는 연말정산(2026년 귀속)에서 얼마를 돌려받을지, 더 낼지 미리 알아봐요.",
+"form": """<label class="f"><span class="t">총급여 (원, 연봉에서 비과세 수당을 뺀 금액)</span><input id="salary" class="money" type="text" inputmode="numeric" value="50000000"></label>
+<label class="f"><span class="t">이미 낸 소득세 (원, 1년 합계 · 지방소득세 제외)</span><input id="paid" class="money" type="text" inputmode="numeric" value="2700000"></label>
+<div class="row"><label class="f"><span class="t">기본공제 인원 (본인 포함)</span><input id="people" type="text" inputmode="numeric" value="1"></label>
+<label class="f"><span class="t">기본공제 받는 자녀 수</span><input id="kids" type="text" inputmode="numeric" value="0"></label></div>
+<label class="f"><span class="t">자녀세액공제 대상 자녀 수 (2026년 귀속은 만 9세 이상)</span><input id="childCredit" type="text" inputmode="numeric" value="0"></label>
+<div class="row"><label class="f"><span class="t">국민연금 낸 금액 (연간)</span><input id="pension" class="money" type="text" inputmode="numeric" value="2375000"></label>
+<label class="f"><span class="t">건강·장기요양·고용보험 (연간)</span><input id="health" class="money" type="text" inputmode="numeric" value="2483700"></label></div>
+<button type="button" class="btn-sub" id="estimate">보험료 모르면 총급여로 대략 채우기</button>
+<div class="row"><label class="f"><span class="t">신용카드 사용액 (연간)</span><input id="credit" class="money" type="text" inputmode="numeric" value="15000000"></label>
+<label class="f"><span class="t">체크카드·현금영수증 (연간)</span><input id="debit" class="money" type="text" inputmode="numeric" value="5000000"></label></div>
+<details class="more-in"><summary>추가 공제 항목 넣기 (연금저축·월세·의료비 등)</summary>
+<div class="row"><label class="f"><span class="t">연금저축 + IRP 납입액</span><input id="pensionSave" class="money" type="text" inputmode="numeric" value="0"></label>
+<label class="f"><span class="t">월세 (연간, 무주택 세대주)</span><input id="rent" class="money" type="text" inputmode="numeric" value="0"></label></div>
+<div class="row"><label class="f"><span class="t">보장성 보험료</span><input id="insurance" class="money" type="text" inputmode="numeric" value="0"></label>
+<label class="f"><span class="t">의료비</span><input id="medical" class="money" type="text" inputmode="numeric" value="0"></label></div>
+<div class="row"><label class="f"><span class="t">교육비</span><input id="edu" class="money" type="text" inputmode="numeric" value="0"></label>
+<label class="f"><span class="t">기부금</span><input id="donation" class="money" type="text" inputmode="numeric" value="0"></label></div>
+</details>""",
+"content": """<h2>이 계산기로 알 수 있는 것</h2>
+<p>회사에서 매달 떼 간 소득세(원천징수)와, 1년 소득으로 다시 계산한 실제 세금(결정세액)을 비교해 <b>돌려받을 돈(환급)</b>이나 <b>더 낼 돈(추가 납부)</b>을 대략 알려 드려요. 근로소득만 있는 직장인을 기준으로 2026년 귀속 소득세법에 맞춰 계산합니다.</p>
+<h2>계산 순서</h2>
+<div class="formula">근로소득금액 = 총급여 − 근로소득공제<br>
+과세표준 = 근로소득금액 − 인적공제(1명당 150만 원) − 국민연금 − 건강·고용보험료 − 신용카드 등 소득공제<br>
+산출세액 = 과세표준 × 세율 − 누진공제<br>
+결정세액 = 산출세액 − 근로소득세액공제 − 자녀·연금계좌·월세·특별세액공제<br>
+환급액 = (이미 낸 소득세 − 결정세액) × 1.1 (지방소득세 10% 포함)</div>
+<h2>소득세 세율 (과세표준 기준)</h2>
+<table><thead><tr><th>과세표준</th><th>세율</th><th>누진공제</th></tr></thead><tbody>
+<tr><td>1,400만 원 이하</td><td>6%</td><td>-</td></tr>
+<tr><td>5,000만 원 이하</td><td>15%</td><td>126만 원</td></tr>
+<tr><td>8,800만 원 이하</td><td>24%</td><td>576만 원</td></tr>
+<tr><td>1억 5,000만 원 이하</td><td>35%</td><td>1,544만 원</td></tr>
+<tr><td>3억 원 이하</td><td>38%</td><td>1,994만 원</td></tr>
+<tr><td>5억 원 이하</td><td>40%</td><td>2,594만 원</td></tr>
+<tr><td>10억 원 이하</td><td>42%</td><td>3,594만 원</td></tr>
+<tr><td>10억 원 초과</td><td>45%</td><td>6,594만 원</td></tr></tbody></table>
+<h2>2026년 귀속에서 달라진 점</h2>
+<ul><li><b>자녀세액공제 나이:</b> 만 8세 이상에서 만 9세 이상으로 올랐어요. 금액은 1명 25만 원, 2명 55만 원, 3명 이상은 55만 원에 셋째부터 1명당 40만 원씩 더해요. 2017년생은 경과 규정이 있어 따로 확인이 필요해요.</li>
+<li><b>신용카드 공제 한도:</b> 총급여 7천만 원 이하면 기본 300만 원에 자녀 1명당 50만 원(최대 100만 원), 7천만 원 초과면 250만 원에 자녀 1명당 25만 원(최대 50만 원)이 더해져요.</li>
+<li><b>그 밖에:</b> 초등 1~2학년 예체능 학원비가 교육비 공제 대상이 되고, 6세 이하 보육수당 비과세가 자녀 1명당 월 20만 원으로 바뀌었어요.</li></ul>
+<h2>주요 공제 기준</h2>
+<ul><li><b>신용카드 등:</b> 총급여의 25%를 넘게 쓴 금액부터 신용카드 15%, 체크카드·현금영수증 30%를 공제해요. 전통시장·대중교통 추가 공제는 이 계산기에 넣지 않았어요.</li>
+<li><b>연금저축·IRP:</b> 합계 900만 원(연금저축만은 600만 원)까지, 총급여 5,500만 원 이하 15%, 넘으면 12%를 세금에서 빼요.</li>
+<li><b>월세:</b> 총급여 8,000만 원 이하 무주택 세대주가 연 1,000만 원까지, 5,500만 원 이하 17%, 넘으면 15%를 공제받아요.</li>
+<li><b>의료비:</b> 총급여의 3%를 넘게 쓴 금액의 15%. 본인·65세 이상·장애인·6세 이하 외 가족 의료비는 연 700만 원 한도예요.</li>
+<li><b>표준세액공제:</b> 보험료·의료비·교육비·기부금 같은 특별공제와 월세 공제를 받지 않으면 13만 원을 대신 빼 줘요. 계산기는 둘 중 세금이 적은 쪽을 고릅니다.</li></ul>
+<h2>예시</h2>
+<p>총급여 5,000만 원 1인 가구, 국민연금·건강보험 등 약 486만 원, 신용카드 1,500만 원·체크카드 500만 원을 쓴 경우 결정세액은 약 <b>250만 원</b>(지방세 별도)이에요. 같은 조건에서 부양가족 4명(자녀 2명 중 1명 자녀세액공제 대상)이면 약 158만 원으로 줄어요.</p>
+<h2>정확도에 대해</h2>
+<p>실제 연말정산은 회사 급여 자료와 홈택스 간소화 자료로 계산하며, 장애인·경로우대 추가공제, 주택자금, 전통시장·대중교통 추가 공제, 중소기업 취업자 감면 등은 이 계산기에 들어 있지 않아요. 결과는 <b>참고용 예상치</b>이고, 정확한 금액은 회사 연말정산 결과나 홈택스 ‘연말정산 미리보기’로 확인하세요.</p>
+<p class="small">기준: 소득세법(2026년 귀속), 국세청 연말정산 안내. 세법이 바뀌면 고쳐 둡니다.</p>""",
+"faq": [
+("‘이미 낸 소득세’는 어디서 보나요?", "매달 급여명세서의 소득세(지방소득세 제외)를 1년 치 더한 금액이에요. 회사에서 받는 근로소득 원천징수영수증의 ‘기납부세액’ 소득세 칸에도 나와요."),
+("총급여는 연봉과 같은가요?", "연봉에서 식대(월 20만 원까지) 같은 비과세 수당을 뺀 금액이에요. 원천징수영수증의 ‘총급여’ 칸을 보면 정확해요."),
+("맞벌이면 부양가족을 누구에게 올리는 게 좋나요?", "보통 세율이 높은(소득이 많은) 쪽에 올리면 인적공제 효과가 커요. 다만 의료비처럼 총급여의 3%를 넘어야 하는 항목은 소득이 적은 쪽이 유리할 수 있어 각각 넣어 비교해 보세요."),
+("환급은 언제 들어오나요?", "회사가 2월에 연말정산을 마치면 보통 2~3월 급여에 더해져 들어와요. 회사마다 다르니 인사팀 안내를 확인하세요."),
+],
+"related": ["hourly-wage", "unemployment-benefit", "percent"],
+},
+# ---------------------------------------------------------------- 실업급여
+{
+"slug": "unemployment-benefit", "tool": "unemp", "group": "일 · 급여",
+"name": "실업급여 계산기", "short": "구직급여 하루 금액과 받는 기간",
+"title": "실업급여 계산기 2026·2027 - 구직급여 1일 금액·수급 기간·총액",
+"h1": "실업급여 계산기 (구직급여)",
+"desc": "마지막 근무일, 퇴직 전 3개월 임금, 고용보험 가입기간, 나이를 넣으면 2026·2027년 기준 실업급여(구직급여) 1일 금액, 받는 일수, 총 예상 수령액을 계산합니다.",
+"lead": "회사를 그만두면 실업급여를 얼마나, 며칠 동안 받는지 바로 계산해요.",
+"form": """<label class="f"><span class="t">마지막 근무일</span><input id="last" type="date" value="2026-11-30"></label>
+<label class="f"><span class="t">퇴직 전 3개월 임금 총액 (원, 세전)</span><input id="wage3" class="money" type="text" inputmode="numeric" value="9000000"></label>
+<label class="f"><span class="t">고용보험 가입기간 (여러 회사 합산 가능)</span><select id="insured">
+<option value="0">1년 미만</option><option value="1">1년 이상 ~ 3년 미만</option><option value="2" selected>3년 이상 ~ 5년 미만</option>
+<option value="3">5년 이상 ~ 10년 미만</option><option value="4">10년 이상</option></select></label>
+<label class="chk"><input id="senior" type="checkbox"> 퇴사일에 만 50세 이상이거나 장애인이에요</label>
+<label class="f"><span class="t">하루 소정근로시간 (보통 8)</span><input id="dhours" type="text" inputmode="decimal" value="8"></label>""",
+"content": """<h2>실업급여를 받을 수 있는 조건</h2>
+<ul><li>퇴사 전 18개월 동안 고용보험 가입(피보험단위기간)이 <b>180일 이상</b>이어야 해요.</li>
+<li>권고사직, 계약 만료, 폐업처럼 <b>본인 뜻이 아닌 이유</b>로 그만둬야 해요. 자발적 퇴사라도 임금 체불, 통근 곤란 등 법에서 정한 사유가 있으면 받을 수 있어요.</li>
+<li>일할 의사와 능력이 있고, 적극적으로 재취업 활동을 해야 해요. 퇴사 다음 날부터 12개월 안에 받아야 하니 고용센터 신청을 미루지 마세요.</li></ul>
+<h2>계산 공식</h2>
+<div class="formula">1일 평균임금 = 퇴직 전 3개월 임금 총액 ÷ 그 기간 일수<br>
+1일 구직급여 = 1일 평균임금 × 60% (상한액과 하한액 사이)<br>
+하한액 = 그해 최저시급 × 80% × 하루 소정근로시간<br>
+총 수령액 = 1일 구직급여 × 소정급여일수</div>
+<h2>연도별 하루 상한액과 하한액 (8시간 기준)</h2>
+<table><thead><tr><th>퇴사 연도</th><th>하한액</th><th>상한액</th></tr></thead><tbody>
+<tr><td>2025년</td><td>64,192원</td><td>66,000원</td></tr>
+<tr><td>2026년</td><td>66,048원</td><td>68,100원</td></tr>
+<tr><td>2027년</td><td>68,480원</td><td>개정 예정 (현행 68,100원)</td></tr></tbody></table>
+<p>2027년은 최저시급이 10,700원으로 오르면서 하한액(68,480원)이 현행 상한액보다 커져요. 이럴 땐 하한액을 받습니다. 고용노동부는 상한액을 하한액의 103%로 묶는 개편안을 내놓았고, 시행령이 바뀌면 이 계산기도 고칠게요.</p>
+<h2>받는 기간 (소정급여일수)</h2>
+<table><thead><tr><th>가입기간</th><th>50세 미만</th><th>50세 이상·장애인</th></tr></thead><tbody>
+<tr><td>1년 미만</td><td>120일</td><td>120일</td></tr>
+<tr><td>1년 이상 3년 미만</td><td>150일</td><td>180일</td></tr>
+<tr><td>3년 이상 5년 미만</td><td>180일</td><td>210일</td></tr>
+<tr><td>5년 이상 10년 미만</td><td>210일</td><td>240일</td></tr>
+<tr><td>10년 이상</td><td>240일</td><td>270일</td></tr></tbody></table>
+<h2>예시</h2>
+<p>2026년 11월 30일까지 월 300만 원을 받고 4년 일한 40세라면, 평균임금의 60%(약 59,340원)가 하한액보다 낮아 <b>하루 66,048원 × 180일 = 약 1,189만 원</b>을 받아요. 월 500만 원에 7년 일했다면 상한액이 적용돼 하루 68,100원 × 210일 = 약 1,430만 원이에요.</p>
+<p class="small">기준: 고용보험법 제45~46조·제50조, 고용노동부 최저임금 고시(2026년 10,320원, 2027년 10,700원), 고용노동부 고용보험 제도개편 방안(2026년 9월). 실제 지급액은 고용센터 결정을 따릅니다.</p>""",
+"faq": [
+("자발적으로 그만두면 못 받나요?", "원칙은 못 받아요. 다만 임금 체불, 회사 이전으로 통근이 왕복 3시간 이상, 직장 내 괴롭힘처럼 법에서 정한 정당한 사유가 있으면 받을 수 있어요."),
+("한 달에 얼마씩 들어오나요?", "보통 4주(28일)마다 그동안의 실업인정일만큼 들어와요. 하한액 기준으로 4주에 약 185만 원(2026년 퇴사)이에요."),
+("아르바이트를 하면 끊기나요?", "수급 중 일한 날이나 번 돈은 반드시 신고해야 해요. 신고하면 그만큼 조정되고, 숨기면 부정수급으로 돌려줘야 하고 추가 징수도 있어요."),
+("가입기간은 회사마다 따로 세나요?", "여러 회사에서 고용보험에 가입한 기간을 합칠 수 있어요. 다만 이전에 실업급여를 받았다면 그 전 기간은 빠집니다."),
+],
+"related": ["severance-pay", "annual-leave", "year-end-tax"],
+},
+# ---------------------------------------------------------------- 연차
+{
+"slug": "annual-leave", "tool": "leave", "group": "일 · 급여",
+"name": "연차 계산기", "short": "입사일 기준 연차 일수와 연차수당",
+"title": "연차 계산기 - 입사일 기준 연차 일수·1년 미만 월차·연차수당 계산",
+"h1": "연차 계산기",
+"desc": "입사일과 기준일만 넣으면 근로기준법 기준으로 지금 쓸 수 있는 연차 일수, 1년 미만 월차, 근속연수별 연차, 미사용 연차수당을 계산합니다.",
+"lead": "입사일만 넣으면 올해 연차가 며칠인지, 다음 연차는 언제 생기는지 알려 드려요.",
+"form": """<div class="row"><label class="f"><span class="t">입사일</span><input id="hire" type="date" value="2024-03-04"></label>
+<label class="f"><span class="t">기준일 (보통 오늘)</span><input id="base" type="date" data-today></label></div>
+<div class="row"><label class="f"><span class="t">1일 통상임금 (원, 선택)</span><input id="dailypay" class="money" type="text" inputmode="numeric" value=""></label>
+<label class="f"><span class="t">못 쓴 연차 일수 (선택)</span><input id="unused" type="text" inputmode="decimal" value=""></label></div>""",
+"content": """<h2>연차가 생기는 규칙 (근로기준법 제60조)</h2>
+<ul><li><b>입사 1년 미만:</b> 한 달을 개근할 때마다 1일씩, 최대 11일이 생겨요. 이 연차는 입사일로부터 1년 안에 써야 해요.</li>
+<li><b>1년 근무 후:</b> 1년 동안 80% 이상 출근했다면 15일이 생겨요.</li>
+<li><b>3년 이상:</b> 처음 1년을 넘은 뒤 2년마다 1일씩 늘어나 최대 25일까지 생겨요.</li></ul>
+<table><thead><tr><th>근속</th><th>연차</th><th>근속</th><th>연차</th></tr></thead><tbody>
+<tr><td>1~2년</td><td>15일</td><td>11~12년</td><td>20일</td></tr>
+<tr><td>3~4년</td><td>16일</td><td>13~14년</td><td>21일</td></tr>
+<tr><td>5~6년</td><td>17일</td><td>15~16년</td><td>22일</td></tr>
+<tr><td>7~8년</td><td>18일</td><td>17~18년</td><td>23일</td></tr>
+<tr><td>9~10년</td><td>19일</td><td>19~20년</td><td>24일</td></tr>
+<tr><td colspan="2"></td><td>21년 이상</td><td>25일</td></tr></tbody></table>
+<h2>연차수당</h2>
+<div class="formula">미사용 연차수당 = 1일 통상임금 × 못 쓴 연차 일수<br>
+1일 통상임금 = 통상 시급 × 하루 소정근로시간 (보통 8시간)</div>
+<p>회사가 법에 맞게 연차 사용을 촉진(서면 안내)했는데도 쓰지 않았다면 수당이 없을 수 있어요. 퇴사할 때 남은 연차는 수당으로 정산받습니다.</p>
+<h2>예시</h2>
+<p>2024년 3월 4일 입사했다면 2025년 3월 4일까지 월차 11일, 그날 15일이 생기고, 2027년 3월 4일(근속 3년)에는 16일이 생겨요. 통상 시급이 12,000원인 사람이 5일을 못 썼다면 연차수당은 12,000원 × 8시간 × 5일 = 48만 원이에요.</p>
+<h2>알아 둘 점</h2>
+<p>상시 근로자 5명 미만 사업장은 연차 규정이 적용되지 않아요. 회사가 입사일 대신 회계연도(1월 1일) 기준으로 연차를 주기도 하는데, 퇴사할 때는 입사일 기준보다 적게 받지 않도록 정산해야 해요.</p>
+<p class="small">기준: 근로기준법 제60조·제61조. 계산기는 입사일 기준, 매달 개근을 가정합니다.</p>""",
+"faq": [
+("딱 1년 일하고 그만두면 15일을 받나요?", "대법원은 1년 근로를 마친 다음 날까지 근로관계가 이어져야 15일이 생긴다고 봐요. 1년 계약직이 계약 기간만 채우고 끝나면 1년 미만 월차 11일만 받습니다."),
+("1년 미만 월차와 1년 후 15일은 따로인가요?", "네, 따로예요. 입사 첫 1년 동안 최대 11일, 1년이 되면 15일이 새로 생겨 2년 동안 최대 26일을 쓸 수 있어요."),
+("아르바이트도 연차가 있나요?", "주 15시간 이상 일하고 5인 이상 사업장이면 아르바이트도 연차가 생겨요. 일하는 시간이 짧으면 시간 비례로 줄어요."),
+("출근율 80%가 안 되면요?", "1년 출근율이 80% 미만이면 15일 대신 그 해에 개근한 달마다 1일씩 생겨요."),
+],
+"related": ["severance-pay", "weekly-holiday-pay", "date-calculator"],
+},
+# ---------------------------------------------------------------- 주휴수당
+{
+"slug": "weekly-holiday-pay", "tool": "holiday", "group": "일 · 급여",
+"name": "주휴수당 계산기", "short": "알바 주휴수당과 주급·월급",
+"title": "주휴수당 계산기 2027 - 알바 주휴수당·주급·월급 (최저시급 10,700원)",
+"h1": "주휴수당 계산기",
+"desc": "시급과 주 근무시간(또는 근무일수와 하루 근무시간)을 넣으면 주휴수당, 주휴수당을 포함한 주급과 월급을 계산합니다. 2026년 최저시급 10,320원, 2027년 10,700원.",
+"lead": "알바 시급과 일하는 시간만 넣으면 주휴수당이 얼마인지, 주급·월급이 얼마인지 바로 나와요.",
+"form": """<label class="f"><span class="t">시급 (원)</span><input id="amount" class="money" type="text" inputmode="numeric" value="10320"></label>
+<fieldset><legend>근무시간 입력 방법</legend><div class="opts">
+<label><input type="radio" name="hmode" value="week" checked> 1주 총시간</label>
+<label><input type="radio" name="hmode" value="days"> 일수 × 하루 시간</label></div></fieldset>
+<label class="f"><span class="t">1주 근무시간 (시간)</span><input id="weekly" type="text" inputmode="decimal" value="20"></label>
+<div class="row"><label class="f"><span class="t">주 근무일수</span><input id="days" type="text" inputmode="decimal" value="5"></label>
+<label class="f"><span class="t">하루 근무시간</span><input id="hours" type="text" inputmode="decimal" value="4"></label></div>""",
+"content": """<h2>주휴수당이란?</h2>
+<p>1주에 정해진 근무일을 모두 일하면, 쉬는 날 하루치 임금을 더 받는 제도예요(근로기준법 제55조, 시행령 제30조). 1주 소정근로시간이 <b>15시간 이상</b>이면 아르바이트, 단시간 근로자도 받을 수 있어요.</p>
+<h2>계산 공식</h2>
+<div class="formula">주휴수당 = (1주 근무시간 ÷ 40) × 8 × 시급<br>
+(주 40시간 이상이면 8시간분, 15시간 미만이면 0원)<br>
+월급 = 시급 × (1주 근무시간 + 주휴시간) × 365 ÷ 7 ÷ 12</div>
+<h2>최저시급 기준 주휴수당</h2>
+<table><thead><tr><th>주 근무시간</th><th>2026년 (10,320원)</th><th>2027년 (10,700원)</th></tr></thead><tbody>
+<tr><td>15시간</td><td>30,960원</td><td>32,100원</td></tr>
+<tr><td>20시간</td><td>41,280원</td><td>42,800원</td></tr>
+<tr><td>30시간</td><td>61,920원</td><td>64,200원</td></tr>
+<tr><td>40시간</td><td>82,560원</td><td>85,600원</td></tr></tbody></table>
+<p>주 40시간을 최저시급으로 일하면 월 209시간 기준 월급이 2026년 2,156,880원, 2027년 <b>2,236,300원</b>이에요.</p>
+<h2>받지 못하는 경우</h2>
+<ul><li>4주 평균 1주 근무시간이 15시간 미만일 때</li>
+<li>그 주에 정해진 근무일에 결근한 날이 있을 때 (지각·조퇴는 결근이 아니에요)</li>
+<li>그 주로 근로관계가 끝나 다음 주 근무가 예정되어 있지 않을 때</li></ul>
+<p class="small">기준: 근로기준법 제55조, 같은 법 시행령 제30조, 고용노동부 최저임금 고시(2026년 10,320원, 2027년 10,700원).</p>""",
+"faq": [
+("하루 4시간, 주 5일 일하면 주휴수당은요?", "주 20시간이라 4시간분이에요. 2026년 최저시급이면 41,280원, 2027년이면 42,800원입니다."),
+("주휴수당은 월급에 이미 들어 있나요?", "월급제 직장인은 보통 209시간 기준 월급에 주휴수당이 포함돼 있어요. 시급제 아르바이트는 급여명세서에 주휴수당이 따로 적혀 있는지 확인하세요."),
+("5인 미만 가게도 줘야 하나요?", "네. 주휴수당은 사업장 규모와 관계없이 적용돼요."),
+("근무시간이 주마다 다르면요?", "4주 평균으로 15시간 이상인지 보고, 금액은 그 주 소정근로시간으로 계산해요. 주마다 다르면 주별로 따로 넣어 보세요."),
+],
+"related": ["hourly-wage", "annual-leave", "unemployment-benefit"],
+},
 ]
 
 INDEX = {
-"title": "대출이자·예금·적금·퇴직금·만나이 계산기 모음",
+"title": "연말정산·실업급여·대출이자·퇴직금·만나이 계산기 모음",
 "h1": "자주 쓰는 생활 계산기, 한곳에",
-"desc": "대출 이자, 예금·적금 이자, 퇴직금, 시급·월급, 부가세, 만 나이, 디데이, 글자수, 평수, 퍼센트 계산기를 무료로. 회원가입·설치 없이 바로 계산하세요.",
+"desc": "연말정산 환급, 실업급여, 연차, 주휴수당, 대출 이자, 예금·적금 이자, 퇴직금, 시급·월급, 부가세, 만 나이, 디데이 계산기를 무료로. 회원가입·설치 없이 바로 계산하세요.",
 "lead": "가입도 설치도 없이, 휴대폰에서 바로 계산하세요. 입력한 값은 어디에도 저장되지 않아요.",
 "groups": ["돈 · 금융", "일 · 급여", "날짜 · 나이", "생활 · 단위"],
 "content": """<h2>셈터는 이런 곳이에요</h2>

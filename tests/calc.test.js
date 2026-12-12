@@ -61,4 +61,42 @@ H = C.hourlyToMonthly(10000, 20); ok(H.hours === 104 && H.holiday === 4, 'hourly
 H = C.hourlyToMonthly(10000, 14); ok(H.holiday === 0 && H.hours === 61, 'hourly 14 '+H.hours);
 ok(near(C.monthlyToHourly(2090000, 40).hourly, 10000, 1e-9), 'to hourly');
 ok(C.korMoney(123456789) === '1억 2,345만 6,789원', 'kor '+C.korMoney(123456789));
+// ---- 주휴수당
+let W = C.weeklyHoliday(10320, 20);
+ok(W.eligible && W.weeklyPay === 41280, 'holiday 20h');
+ok(C.weeklyHoliday(10700, 40).weeklyPay === 85600 && C.weeklyHoliday(10700, 40).monthlyTotal === 2236300, 'holiday 40h 2027 209h');
+ok(!C.weeklyHoliday(10320, 14).eligible && C.weeklyHoliday(10320, 14).weeklyPay === 0, 'holiday <15h');
+ok(C.weeklyHoliday(10000, 50).holidayHours === 8, 'holiday cap 8h');
+// ---- 연차
+let AL = C.annualLeave('2026-03-02', '2026-12-12');
+ok(AL.firstYear && AL.current === 9, 'leave first year 9 ' + AL.current);
+ok(C.annualLeave('2025-03-02', '2026-03-01').current === 11, 'leave 11 before 1y');
+ok(C.annualLeave('2025-03-02', '2026-03-02').current === 15, 'leave 15 at 1y');
+ok(C.annualLeave('2023-03-02', '2026-03-02').current === 16, 'leave 16 at 3y');
+ok(C.leaveForYears(21) === 25 && C.leaveForYears(30) === 25 && C.leaveForYears(20) === 24, 'leave cap');
+ok(C.annualLeave('2026-12-13', '2026-12-12') === null, 'leave base before hire');
+// ---- 실업급여
+let U = C.unemployment('2026-11-30', 9000000, 2, false, 8);
+ok(U.periodDays === 91 && U.daily === 66048 && U.applied === 'floor' && U.days === 180, 'unemp floor 2026');
+U = C.unemployment('2026-11-30', 15000000, 3, false, 8);
+ok(U.daily === 68100 && U.applied === 'cap' && U.days === 210, 'unemp cap 2026');
+U = C.unemployment('2026-11-30', 10100000, 4, true, 8);
+ok(U.daily === Math.floor(10100000 / 91 * 0.6) && U.applied === 'rate' && U.days === 270, 'unemp rate senior ' + U.daily);
+U = C.unemployment('2027-03-31', 4500000, 0, false, 8);
+ok(U.daily === 68480 && !U.confirmed && U.days === 120, 'unemp 2027 floor > cap');
+ok(C.unemployment('2025-06-30', 3000000, 1, false, 4).daily === Math.floor(10030 * 0.8 * 4), 'unemp 2025 4h floor');
+ok(C.unemployment('2023-06-30', 9000000, 1, false, 8).unsupported, 'unemp unsupported year');
+// ---- 연말정산
+ok(C.earnedDeduction(5e7) === 12250000 && C.earnedDeduction(3e6) === 2100000 && C.earnedDeduction(5e8) === 2e7, 'earned deduction');
+ok(C.incomeTax(14e6) === 840000 && C.incomeTax(5e7) === 6240000 && C.incomeTax(1e8) === 19560000, 'tax brackets');
+ok(C.earnedTaxCredit(3167550, 5e7) === 660000 && C.earnedTaxCredit(500000, 3e7) === 275000, 'earned credit');
+ok(C.childTaxCredit(1) === 250000 && C.childTaxCredit(2) === 550000 && C.childTaxCredit(3) === 950000, 'child credit');
+let K = C.cardDeduction(5e7, 15e6, 5e6, 0);
+ok(K.value === 1875000, 'card ded');
+ok(C.cardDeduction(5e7, 0, 3e7, 2).limit === 4e6 && C.cardDeduction(8e7, 0, 9e7, 3).limit === 3e6, 'card limit kids');
+let YT = C.yearEndTax({ salary: 5e7, paid: 2700000, people: 1, pension: 2375000, health: 2483700, credit: 15e6, debit: 5e6 });
+ok(YT.result.base === 29516300 && YT.determined === 2507445 && YT.localTax === 250744, 'yearend 5000 ' + YT.determined);
+ok(YT.refundTotal === (2700000 - 2507445) + (270000 - 250744), 'yearend refund');
+YT = C.yearEndTax({ salary: 3e7, people: 1, pension: 1425000, health: 1490000 });
+ok(!YT.result.special, 'yearend standard chosen when no special items');
 console.log('모든 테스트 통과:', n, '개');

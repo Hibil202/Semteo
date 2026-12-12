@@ -62,3 +62,8 @@ footer.bot{border-top:1px solid var(--line);margin-top:40px;background:var(--car
 footer.bot .in{max-width:760px;margin:0 auto;padding:18px 16px;font-size:13px;color:var(--sub)}
 footer.bot a{color:var(--sub);margin-right:12px}
 .small{font-size:13px;color:var(--sub)}
+form.calc details.more-in{margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+form.calc details.more-in summary{font-weight:700;cursor:pointer;font-size:15px}
+form.calc details.more-in[open] summary{margin-bottom:12px}
+form.calc #estimate{margin:0 0 14px}
+form.calc input:disabled{opacity:.5}
