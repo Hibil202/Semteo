@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""셈터 정적 사이트 빌더.
+
+사용법:  python3 build.py            -> dist/ 에 사이트 생성
+설정:    config.json (도메인, 광고 ID, 사이트 인증 코드)
+새 계산기 추가: pages.py 의 TOOLS 에 항목 하나 추가 + src/js/calc.js, ui.js 에 함수 추가
+같은 틀로 다른 사이트를 만들 때: 이 폴더를 복사해 config.json 과 pages.py 만 바꾸면 됨
+"""
+import html
+import json
+import os
+import shutil
+import sys
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+from pages import TOOLS, STATIC_PAGES, INDEX  # noqa: E402
+
+CFG = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
+DIST = os.path.join(ROOT, "dist")
+BASE = CFG["base_url"].rstrip("/")
+NAME = CFG["site_name"]
+TAG = CFG["site_tagline"]
+VER = CFG["updated"].replace("-", "")
+
+
+def e(s):
+    return html.escape(s, quote=True)
+
+
+def head_extra():
+    out = []
+    if CFG.get("google_site_verification"):
+        out.append('<meta name="google-site-verification" content="%s">' % e(CFG["google_site_verification"]))
+    if CFG.get("naver_site_verification"):
+        out.append('<meta name="naver-site-verification" content="%s">' % e(CFG["naver_site_verification"]))
+    if CFG.get("adsense_client"):
+        out.append('<meta name="google-adsense-account" content="%s">' % e(CFG["adsense_client"]))
+        out.append('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" crossorigin="anonymous"></script>' % e(CFG["adsense_client"]))
+    return "\n".join(out)
+
+
+def ad(slot):
+    """광고 자리. 설정에 ID가 없으면 빈 칸(화면에 안 보임)."""
+    client = CFG.get("adsense_client")
+    sid = CFG.get("adsense_slots", {}).get(slot, "")
+    if client and sid:
+        return ('<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="%s" data-ad-slot="%s" '
+                'data-ad-format="auto" data-full-width-responsive="true"></ins>'
+                '<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>') % (e(client), e(sid))
+    if client:  # 자동 광고만 쓰는 경우: 자리 표시 없이 구글이 알아서 배치
+        return '<div class="ad"></div>'
+    unit = CFG.get("adfit_units", {}).get(slot, "")
+    if unit:
+        return ('<div class="ad"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="%s" data-ad-width="320" data-ad-height="100"></ins>'
+                '<script async src="//t1.daumcdn.net/kas/static/ba.min.js"></script></div>') % e(unit)
+    return '<div class="ad"></div>'
+
+
+def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
+    url = BASE + path
+    full_title = h_title or ("%s | %s" % (title, NAME))
+    ld = ""
+    if jsonld:
+        ld = "\n".join('<script type="application/ld+json">%s</script>' % json.dumps(x, ensure_ascii=False) for x in jsonld)
+    js = ('<script src="/js/calc.js?v=%s" defer></script><script src="/js/ui.js?v=%s" defer></script>' % (VER, VER)) if scripts else ""
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(full_title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{e(url)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{e(NAME)}">
+<meta property="og:title" content="{e(full_title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{e(url)}">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#2f6fed">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css?v={VER}">
+{head_extra()}
+{ld}
+</head>
+<body>
+<header class="top"><div class="in"><a class="logo" href="/">{e(NAME)}<span>.</span></a>
+<nav class="top"><a href="/">전체 계산기</a><a href="/about/">소개</a></nav></div></header>
+<main>
+{body}
+</main>
+<footer class="bot"><div class="in">
+<p><a href="/about/">사이트 소개</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
+<p>{e(NAME)} · {e(TAG)}. 계산 결과는 참고용이며 실제 금액은 금융사·기관 안내를 따릅니다.</p>
+</div></footer>
+{js}
+</body>
+</html>
+"""
+
+
+def relativize(path, content):
+    """사이트 안 링크를 상대 경로로 바꿈: 도메인 없이 github.io/저장소이름/ 아래에서도 동작하게."""
+    import re
+    if path == "/404.html":  # 404 페이지는 어느 주소에서든 열리므로 절대 주소 사용
+        return re.sub(r'(href|src)="/(?!/)', lambda m: '%s="%s/' % (m.group(1), BASE), content)
+    depth = path.strip("/").count("/") + (1 if path.endswith("/") and path != "/" else 0)
+    pre = "../" * depth
+
+    def rep(m):
+        rest = m.group(2)
+        target = pre + rest
+        return '%s="%s"' % (m.group(1), target or "./")
+    return re.sub(r'(href|src)="/(?!/)([^"]*)"', rep, content)
+
+
+def write(path, content):
+    if path.endswith("/") or path.endswith(".html"):
+        content = relativize(path if path.startswith("/") else "/" + path, content)
+    full = os.path.join(DIST, path.strip("/"), "index.html") if path.endswith("/") else os.path.join(DIST, path.strip("/"))
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8") as f:
+        f.write(content)
+
+
+def tool_page(t):
+    path = "/%s/" % t["slug"]
+    faq_html = "".join('<details><summary>%s</summary><p>%s</p></details>' % (e(q), a) for q, a in t["faq"])
+    related = [x for x in TOOLS if x["slug"] in t.get("related", [])]
+    rel_html = "".join('<li><a href="/%s/"><b>%s</b><small>%s</small></a></li>' % (x["slug"], e(x["name"]), e(x["short"])) for x in related)
+    body = f"""<p class="crumb"><a href="/">{e(NAME)}</a> › {e(t['name'])}</p>
+<h1>{e(t['h1'])}</h1>
+<p class="lead">{e(t['lead'])}</p>
+{ad('top')}
+<div class="card">
+<form class="calc" data-tool="{t['tool']}" onsubmit="return false">
+{t['form']}
+<button class="btn" type="submit">계산하기</button>
+<div id="result" aria-live="polite" hidden></div>
+</form>
+</div>
+{ad('middle')}
+<article class="content">
+{t['content']}
+<h2>자주 묻는 질문</h2>
+<div class="faq">{faq_html}</div>
+</article>
+{ad('bottom')}
+<h2>함께 쓰면 좋은 계산기</h2>
+<ul class="tools">{rel_html}</ul>
+<p class="small">최종 확인일: {e(CFG['updated'])}</p>
+"""
+    strip = lambda s: html.unescape(__import__("re").sub("<[^>]+>", "", s))
+    jsonld = [
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": t["h1"], "url": BASE + path,
+         "applicationCategory": "UtilitiesApplication", "operatingSystem": "All", "inLanguage": "ko",
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": t["desc"]},
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for q, a in t["faq"]]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": NAME, "item": BASE + "/"},
+            {"@type": "ListItem", "position": 2, "name": t["name"], "item": BASE + path}]},
+    ]
+    write(path, layout(path, t["title"], t["desc"], body, jsonld))
+
+
+def index_page():
+    groups = []
+    for g in INDEX["groups"]:
+        items = "".join('<li><a href="/%s/"><b>%s</b><small>%s</small></a></li>' % (x["slug"], e(x["name"]), e(x["short"]))
+                        for x in TOOLS if x["group"] == g)
+        groups.append("<h2>%s</h2><ul class=\"tools\">%s</ul>" % (e(g), items))
+    body = f"""<h1>{e(INDEX['h1'])}</h1>
+<p class="lead">{e(INDEX['lead'])}</p>
+{ad('top')}
+{''.join(groups)}
+{ad('bottom')}
+<article class="content">{INDEX['content']}</article>
+"""
+    jsonld = [{"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": BASE + "/", "inLanguage": "ko",
+               "description": INDEX["desc"]}]
+    write("/", layout("/", NAME, INDEX["desc"], body, jsonld, scripts=False, h_title="%s - %s" % (NAME, INDEX["title"])))
+
+
+def static_pages():
+    for p in STATIC_PAGES:
+        body = '<h1>%s</h1><article class="content">%s</article>' % (e(p["h1"]), p["content"](CFG))
+        write("/%s/" % p["slug"], layout("/%s/" % p["slug"], p["h1"], p["desc"], body, scripts=False))
+
+
+def extras():
+    urls = ["/"] + ["/%s/" % t["slug"] for t in TOOLS] + ["/%s/" % p["slug"] for p in STATIC_PAGES]
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        sm.append("<url><loc>%s</loc><lastmod>%s</lastmod></url>" % (e(BASE + u), CFG["updated"]))
+    sm.append("</urlset>")
+    write("sitemap.xml", "\n".join(sm) + "\n")
+    write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % BASE)
+    if CFG.get("adsense_client"):
+        pub = CFG["adsense_client"].replace("ca-pub-", "pub-")
+        write("ads.txt", "google.com, %s, DIRECT, f08c47fec0942fa0\n" % pub)
+    write("favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2f6fed"/>'
+          '<text x="32" y="44" font-size="34" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700">셈</text></svg>\n')
+    write("404.html", layout("/404.html", "페이지를 찾을 수 없어요", "요청한 페이지가 없습니다.",
+                             '<h1>페이지를 찾을 수 없어요</h1><p><a href="/">전체 계산기 보기</a></p>', scripts=False))
+    write(".nojekyll", "")
+    domain = BASE.replace("https://", "").replace("http://", "").strip("/")
+    if domain and "example.com" not in domain and "github.io" not in domain and "pages.dev" not in domain:
+        write("CNAME", domain + "\n")
+
+
+def main():
+    if os.path.isdir(DIST):
+        shutil.rmtree(DIST)
+    os.makedirs(DIST)
+    shutil.copytree(os.path.join(ROOT, "src", "js"), os.path.join(DIST, "js"))
+    shutil.copy(os.path.join(ROOT, "src", "static", "style.css"), os.path.join(DIST, "style.css"))
+    for t in TOOLS:
+        tool_page(t)
+    index_page()
+    static_pages()
+    extras()
+    n = sum(len(f) for _, _, f in os.walk(DIST))
+    print("완료: dist/ 에 파일 %d개 (계산기 %d개)" % (n, len(TOOLS)))
+
+
+if __name__ == "__main__":
+    main()
