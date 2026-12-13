@@ -158,18 +158,21 @@ def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
 <meta property="og:locale" content="ko_KR">
 <meta property="og:image" content="{BASE}/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#2f6fed">
+<meta name="theme-color" content="#f4f6fa">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="{e(NAME)}">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/style.css?v={VER}">
 {head_extra()}
 {ld}
 </head>
 <body>
-<header class="top"><div class="in"><a class="logo" href="/">{e(NAME)}<span>.</span></a>
+<header class="top"><div class="in"><a class="logo" href="/"><span class="mk" aria-hidden="true">셈</span>터<span class="dot">.</span></a>
 <nav class="top"><a href="/">전체 계산기</a><a href="/about/">소개</a></nav></div></header>
+<div class="trustbar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.4l5.4 2.2v3.9c0 3.1-2.3 5.8-5.4 6.7-3.1-.9-5.4-3.6-5.4-6.7V3.6z" fill="currentColor" opacity=".18"/><path d="M8 1.4l5.4 2.2v3.9c0 3.1-2.3 5.8-5.4 6.7-3.1-.9-5.4-3.6-5.4-6.7V3.6z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6 7.6l1.4 1.4L10.2 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>입력한 값은 서버로 보내지 않고, 내 브라우저에서만 계산해요</div>
 <main>
 {body}
 </main>
