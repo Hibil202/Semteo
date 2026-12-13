@@ -20,9 +20,7 @@ button{font:inherit;-webkit-user-select:none;user-select:none;touch-action:manip
 header.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
 header.top .in{max-width:var(--w);margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .logo{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.03em;text-decoration:none;color:var(--text)}
-.logo .mk{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2b7cf0,#0a8f6f);color:#fff;font-size:15px;font-weight:800;letter-spacing:0;box-shadow:0 3px 10px rgba(27,100,218,.25)}
-.logo .lt{display:inline-flex;align-items:baseline}
-.logo span.dot{color:var(--brand)}
+.logo span{color:var(--brand)}
 nav.top{display:flex;align-items:center;gap:2px}
 nav.top a{margin-left:2px;padding:7px 11px;border-radius:10px;font-size:14px;font-weight:600;color:var(--sub);text-decoration:none;transition:background .2s var(--ease),color .2s var(--ease)}
 nav.top a:hover{background:var(--fill);color:var(--text)}
