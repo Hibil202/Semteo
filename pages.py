@@ -424,11 +424,18 @@ TOOLS = [
 "lead": "회사를 그만두면 실업급여를 얼마나, 며칠 동안 받는지 바로 계산해요.",
 "form": """<label class="f"><span class="t">마지막 근무일</span><input id="last" type="date" value="2026-11-30"></label>
 <label class="f"><span class="t">퇴직 전 3개월 임금 총액 (원, 세전)</span><input id="wage3" class="money" type="text" inputmode="numeric" value="9000000"></label>
+<fieldset class="hours"><legend>하루 근무시간</legend>
+<p class="hnote">단시간 근로(4·6시간)면 하한액이 근무시간에 비례해 줄어요</p>
+<div class="hchips" role="group" aria-label="하루 근무시간 빠른 선택">
+<button type="button" class="hchip on" data-h="8" aria-pressed="true">8시간<small>풀타임</small></button>
+<button type="button" class="hchip" data-h="6" aria-pressed="false">6시간</button>
+<button type="button" class="hchip" data-h="4" aria-pressed="false">4시간</button>
+</div>
+<label class="f hmanual"><span class="t">직접 입력 (시간)</span><input id="dhours" type="text" inputmode="decimal" value="8"></label></fieldset>
 <label class="f"><span class="t">고용보험 가입기간 (여러 회사 합산 가능)</span><select id="insured">
 <option value="0">1년 미만</option><option value="1">1년 이상 ~ 3년 미만</option><option value="2" selected>3년 이상 ~ 5년 미만</option>
 <option value="3">5년 이상 ~ 10년 미만</option><option value="4">10년 이상</option></select></label>
-<label class="chk"><input id="senior" type="checkbox"> 퇴사일에 만 50세 이상이거나 장애인이에요</label>
-<label class="f"><span class="t">하루 소정근로시간 (보통 8)</span><input id="dhours" type="text" inputmode="decimal" value="8"></label>""",
+<label class="chk"><input id="senior" type="checkbox"> 퇴사일에 만 50세 이상이거나 장애인이에요</label>""",
 "content": """<h2>실업급여를 받을 수 있는 조건</h2>
 <ul><li>퇴사 전 18개월 동안 고용보험 가입(피보험단위기간)이 <b>180일 이상</b>이어야 해요.</li>
 <li>권고사직, 계약 만료, 폐업처럼 <b>본인 뜻이 아닌 이유</b>로 그만둬야 해요. 자발적 퇴사라도 임금 체불, 통근 곤란 등 법에서 정한 사유가 있으면 받을 수 있어요.</li>
@@ -443,6 +450,7 @@ TOOLS = [
 <tr><td>2025년</td><td>64,192원</td><td>66,000원</td></tr>
 <tr><td>2026년</td><td>66,048원</td><td>68,100원</td></tr>
 <tr><td>2027년</td><td>68,480원</td><td>개정 예정 (현행 68,100원)</td></tr></tbody></table>
+<p>하루 8시간 미만으로 일했다면 하한액은 근무시간에 비례해 줄어요. 2026년 기준 6시간이면 49,536원, 4시간이면 33,024원이에요(상한액 68,100원은 그대로).</p>
 <p>2027년은 최저시급이 10,700원으로 오르면서 하한액(68,480원)이 현행 상한액보다 커져요. 이럴 땐 하한액을 받습니다. 고용노동부는 상한액을 하한액의 103%로 묶는 개편안을 내놓았고, 시행령이 바뀌면 이 계산기도 고칠게요.</p>
 <h2>받는 기간 (소정급여일수)</h2>
 <table><thead><tr><th>가입기간</th><th>50세 미만</th><th>50세 이상·장애인</th></tr></thead><tbody>
@@ -456,7 +464,7 @@ TOOLS = [
 <p class="small">기준: 고용보험법 제45~46조·제50조, 고용노동부 최저임금 고시(2026년 10,320원, 2027년 10,700원), 고용노동부 고용보험 제도개편 방안(2026년 9월). 실제 지급액은 고용센터 결정을 따릅니다.</p>""",
 "faq": [
 ("자발적으로 그만두면 못 받나요?", "원칙은 못 받아요. 다만 임금 체불, 회사 이전으로 통근이 왕복 3시간 이상, 직장 내 괴롭힘처럼 법에서 정한 정당한 사유가 있으면 받을 수 있어요."),
-("한 달에 얼마씩 들어오나요?", "보통 4주(28일)마다 그동안의 실업인정일만큼 들어와요. 하한액 기준으로 4주에 약 185만 원(2026년 퇴사)이에요."),
+("한 달에 얼마씩 들어오나요?", "보통 4주(28일)마다 그동안의 실업인정일만큼 들어와요. 2026년 퇴사·하루 8시간 기준이면 하한액으로 4주에 약 185만 원이에요."),
 ("아르바이트를 하면 끊기나요?", "수급 중 일한 날이나 번 돈은 반드시 신고해야 해요. 신고하면 그만큼 조정되고, 숨기면 부정수급으로 돌려줘야 하고 추가 징수도 있어요."),
 ("가입기간은 회사마다 따로 세나요?", "여러 회사에서 고용보험에 가입한 기간을 합칠 수 있어요. 다만 이전에 실업급여를 받았다면 그 전 기간은 빠집니다."),
 ],

@@ -85,6 +85,10 @@ ok(U.daily === Math.floor(10100000 / 91 * 0.6) && U.applied === 'rate' && U.days
 U = C.unemployment('2027-03-31', 4500000, 0, false, 8);
 ok(U.daily === 68480 && !U.confirmed && U.days === 120, 'unemp 2027 floor > cap');
 ok(C.unemployment('2025-06-30', 3000000, 1, false, 4).daily === Math.floor(10030 * 0.8 * 4), 'unemp 2025 4h floor');
+ok(C.unemployment('2026-11-30', 3000000, 2, false, 8).daily === 66048, 'unemp 2026 8h floor');
+ok(C.unemployment('2026-11-30', 3000000, 2, false, 6).daily === 49536, 'unemp 2026 6h floor');
+ok(C.unemployment('2026-11-30', 3000000, 2, false, 4).daily === 33024, 'unemp 2026 4h floor');
+ok(C.unemployment('2026-11-30', 3000000, 2, false, 3.5).daily === Math.floor(10320 * 0.8 * 3.5), 'unemp 2026 3.5h floor');
 ok(C.unemployment('2023-06-30', 9000000, 1, false, 8).unsupported, 'unemp unsupported year');
 // ---- 연말정산
 ok(C.earnedDeduction(5e7) === 12250000 && C.earnedDeduction(3e6) === 2100000 && C.earnedDeduction(5e8) === 2e7, 'earned deduction');

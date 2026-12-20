@@ -296,6 +296,29 @@
     function hmSync() { var d = checked('hmode') === 'days'; ['days', 'hours'].forEach(function (k) { if ($(k)) $(k).disabled = !d; }); if ($('weekly')) $('weekly').disabled = d; }
     Array.prototype.forEach.call(hm, function (el) { el.addEventListener('change', hmSync); });
     if (hm.length) hmSync();
+    // 하루 근무시간 빠른 선택 칩(8·6·4시간): 누르면 #dhours 값을 바꾸고 바로 계산, 직접 입력하면 활성 칩도 따라 바뀜
+    var hchips = form.querySelectorAll('.hchip');
+    if (hchips.length) {
+      var dh = $('dhours');
+      var syncH = function () {
+        var cur = dh ? money('dhours') : NaN;
+        Array.prototype.forEach.call(hchips, function (b) {
+          var on = !isNaN(cur) && Math.abs(+b.getAttribute('data-h') - cur) < 1e-9;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      };
+      Array.prototype.forEach.call(hchips, function (b) {
+        b.addEventListener('click', function () {
+          if (!dh) return;
+          dh.value = b.getAttribute('data-h');
+          syncH();
+          fn();
+        });
+      });
+      if (dh) dh.addEventListener('input', syncH);
+      syncH();
+    }
     fn();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
