@@ -9,6 +9,7 @@
 import html
 import json
 import os
+import re
 import shutil
 import sys
 
@@ -223,6 +224,11 @@ def relativize(path, content):
 
 
 def write(path, content):
+    # 소개·정책·문의·404 는 검색·광고 대상이 아님 (공통 정책은 https://hibil202.github.io/privacy/ 등)
+    if path in ("404.html", "/about/", "/privacy/", "/terms/", "/contact/"):
+        content = re.sub(r'<script async src="https://pagead2[^>]*></script>\n?', "", content)
+        content = re.sub(r'<meta name="robots"[^>]*>\n?', "", content)
+        content = content.replace("</title>", '</title>\n<meta name="robots" content="noindex,follow">', 1)
     if path.endswith("/") or path.endswith(".html"):
         content = relativize(path if path.startswith("/") else "/" + path, content)
     full = os.path.join(DIST, path.strip("/"), "index.html") if path.endswith("/") else os.path.join(DIST, path.strip("/"))
@@ -323,7 +329,7 @@ def static_pages():
 
 
 def extras():
-    urls = ["/"] + ["/%s/" % t["slug"] for t in TOOLS] + ["/%s/" % p["slug"] for p in STATIC_PAGES]
+    urls = ["/"] + ["/%s/" % t["slug"] for t in TOOLS]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
         sm.append("<url><loc>%s</loc><lastmod>%s</lastmod></url>" % (e(BASE + u), CFG["updated"]))
