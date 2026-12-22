@@ -115,6 +115,13 @@ def ad(slot):
 CP_DISCLOSURE = "이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
 
 
+# 쿠팡 배너가 있는 페이지 맨 위 문구 (2026-12-22 최종 승인 반려 사유: 최상단에 문구 없음)
+TEXT = "이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+CP_TOP = ('<p class="cp-top" role="note" style="display:flex;align-items:center;justify-content:center;margin:0;padding:12px 16px;'
+       'background:#fff3cd;color:#3d2f00;border-bottom:1px solid #f0d98a;font-size:15px;font-weight:700;line-height:1.5;'
+       'text-align:center;word-break:keep-all">' + TEXT + '</p>')
+
+
 def coupang_html():
     """쿠팡파트너스 다이나믹 배너 + 공정위 문구. config.json의 coupang.banner_id가 없으면 아무것도 안 넣음."""
     c = CFG.get("coupang") or {}
@@ -224,6 +231,8 @@ def relativize(path, content):
 
 
 def write(path, content):
+    if "PartnersCoupang" in content:
+        content = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + CP_TOP, content, count=1)
     # 소개·정책·문의·404 는 검색·광고 대상이 아님 (공통 정책은 https://hibil202.github.io/privacy/ 등)
     if path in ("404.html", "/about/", "/privacy/", "/terms/", "/contact/"):
         content = re.sub(r'<script async src="https://pagead2[^>]*></script>\n?', "", content)
