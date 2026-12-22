@@ -257,7 +257,9 @@
     if (!l || !(w > 0)) return null;
     var retire = fromDayNumber(l.n + 1), from = addMonths(retire, -3);
     var days = retire.n - from.n;
-    var year = retire.y;
+    /* 기준은 이직일(마지막 근무일)이 속하는 해. 자격상실일이 다음 해 1월 1일이어도
+       12월 31일에 퇴직했으면 그해 최저임금·하한액·상한액을 쓴다. */
+    var year = l.y;
     var lim = C.UI_LIMITS[year] || (year > 2027 ? C.UI_LIMITS[2027] : null);
     if (!lim) return { unsupported: true, year: year };
     var hrs = Math.min(8, Math.max(1, +dailyHours || 8));
@@ -266,11 +268,14 @@
     var daily = Math.min(Math.floor(base * 0.6), lim.cap);
     var applied = 'rate';
     if (daily === lim.cap && base * 0.6 > lim.cap) applied = 'cap';
+    /* 고용보험법 제46조 제2항: 산정액이 하한액보다 적으면 하한액 지급.
+       2027년은 하한액(68,480원)이 현행 상한액(68,100원)보다 높아 상한을 먼저 적용해도 하한이 이긴다. */
     if (daily < floor) { daily = floor; applied = 'floor'; }
     var idx = Math.max(0, Math.min(4, +insuredIdx || 0));
     var nDays = (senior ? C.UI_DAYS.senior : C.UI_DAYS.normal)[idx];
     return { year: year, periodFrom: from, periodTo: l, periodDays: days, baseDaily: base,
       daily: daily, floor: floor, cap: lim.cap, applied: applied, confirmed: lim.confirmed,
+      floorOverCap: floor > lim.cap, future: year > 2027,
       days: nDays, total: daily * nDays, per28: daily * 28 };
   };
 

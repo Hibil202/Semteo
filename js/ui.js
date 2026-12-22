@@ -228,7 +228,7 @@
   H.unemp = function () {
     var r = C.unemployment(val('last'), money('wage3'), +val('insured'), $('senior') && $('senior').checked, money('dhours'));
     if (!r) return msg('마지막 근무일과 퇴직 전 3개월 임금을 입력해 주세요.');
-    if (r.unsupported) return msg(r.year + '년 퇴사는 이 계산기에서 지원하지 않아요. 2025~2027년 퇴사 기준으로 계산합니다.');
+    if (r.unsupported) return msg(r.year + '년 이직은 이 계산기에서 지원하지 않아요. 2025~2027년 이직일 기준으로 계산합니다.');
     var why = r.applied === 'floor' ? '하한액 적용' : r.applied === 'cap' ? '상한액 적용' : '평균임금의 60%';
     var html = rows([
       ['1일 구직급여', C.won(r.daily) + ' (' + why + ')', true],
@@ -236,9 +236,11 @@
       ['총 예상 수령액', C.won(r.total), true],
       ['4주(28일)마다 받는 돈', C.won(r.per28)],
       ['1일 평균임금', C.won(r.baseDaily)],
-      [r.year + '년 퇴사 기준 하한 · 상한', C.won(r.floor) + ' · ' + C.won(r.cap)]
+      [r.year + '년 이직일 기준 하한 · 상한', C.won(r.floor) + ' · ' + C.won(r.cap) + (r.floorOverCap ? ' (하한이 더 높음)' : '')]
     ]);
-    if (!r.confirmed) html = '<p class="warn">2027년 상한액은 아직 고쳐지지 않아 현행 68,100원으로 계산했어요. 정부 개편안대로 바뀌면 평균임금이 높은 분은 더 받을 수 있어요.</p>' + html;
+    if (r.future) html = '<p class="warn">' + r.year + '년 최저임금과 상한액은 아직 정해지지 않아 2027년 기준(하한 ' + C.won(r.floor) + ')으로 계산했어요. 확정되면 이 계산기도 고칠게요.</p>' + html;
+    else if (!r.confirmed && r.floorOverCap) html = '<p class="warn">2027년은 최저시급 10,700원 기준 하한액(' + C.won(r.floor) + ')이 현행 상한액(' + C.won(r.cap) + ')보다 높아, 고용보험법 제46조 제2항에 따라 하한액으로 계산했어요. 상한액 연동 개정안(하한의 103%)이 공포되면 평균임금이 높은 분은 더 받을 수 있어요(2026. 12. 22 기준 공포 전).</p>' + html;
+    else if (!r.confirmed) html = '<p class="warn">' + r.year + '년 상한액은 아직 확정 전이어서 현행 상한액 ' + C.won(r.cap) + ' 기준으로 계산했어요. 개정되면 평균임금이 높은 분은 더 받을 수 있어요.</p>' + html;
     show(html);
   };
 
