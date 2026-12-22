@@ -131,9 +131,17 @@ def coupang_html():
             'new PartnersCoupang.G(o)})(%s)</script></div><p class="cp-d">%s</p></section>') % (e(c.get("title", "")), opts, CP_DISCLOSURE)
 
 
-def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
+def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None, og=None):
     url = BASE + path
     full_title = h_title or ("%s | %s" % (title, NAME))
+    # 공유 카드(OG·트위터) 메타. 도구에 og_image가 있으면 그 전용 이미지를 쓴다.
+    og = og or {}
+    og_image_url = BASE + "/" + (og.get("image") or "og.png").lstrip("/")
+    og_w = int(og.get("width") or 1200)
+    og_h = int(og.get("height") or 630)
+    og_title = og.get("title") or full_title
+    og_desc = og.get("desc") or desc
+    og_alt = og.get("alt") or og_title
     ld = ""
     if jsonld:
         ld = "\n".join('<script type="application/ld+json">%s</script>' % json.dumps(x, ensure_ascii=False) for x in jsonld)
@@ -155,12 +163,19 @@ def layout(path, title, desc, body, jsonld=None, scripts=True, h_title=None):
 <link rel="canonical" href="{e(url)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{e(NAME)}">
-<meta property="og:title" content="{e(full_title)}">
-<meta property="og:description" content="{e(desc)}">
+<meta property="og:title" content="{e(og_title)}">
+<meta property="og:description" content="{e(og_desc)}">
 <meta property="og:url" content="{e(url)}">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:image" content="{BASE}/og.png">
+<meta property="og:image" content="{e(og_image_url)}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="{og_w}">
+<meta property="og:image:height" content="{og_h}">
+<meta property="og:image:alt" content="{e(og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(og_title)}">
+<meta name="twitter:description" content="{e(og_desc)}">
+<meta name="twitter:image" content="{e(og_image_url)}">
 <meta name="theme-color" content="#f4f6fa">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -264,7 +279,9 @@ def tool_page(t):
             {"@type": "ListItem", "position": 1, "name": NAME, "item": BASE + "/"},
             {"@type": "ListItem", "position": 2, "name": t["name"], "item": BASE + path}]},
     ]
-    write(path, layout(path, t["title"], t["desc"], body, jsonld, scripts=t.get("scripts", True)))
+    write(path, layout(path, t["title"], t["desc"], body, jsonld, scripts=t.get("scripts", True), og={
+        "image": t.get("og_image"), "width": t.get("og_w", 1200), "height": t.get("og_h", 630),
+        "title": t.get("og_title"), "desc": t.get("og_desc"), "alt": t.get("og_alt")}))
 
 
 def index_page():
@@ -372,6 +389,15 @@ def main():
     os.makedirs(DIST)
     shutil.copytree(os.path.join(ROOT, "src", "js"), os.path.join(DIST, "js"))
     shutil.copy(os.path.join(ROOT, "src", "static", "style.css"), os.path.join(DIST, "style.css"))
+    # 전용 OG 이미지 등 정적 그림(src/static/og/ 아래 구조 그대로 dist/로 복사)
+    og_dir = os.path.join(ROOT, "src", "static", "og")
+    if os.path.isdir(og_dir):
+        for d, _, fs in os.walk(og_dir):
+            rel = os.path.relpath(d, og_dir)
+            out = DIST if rel == "." else os.path.join(DIST, rel)
+            os.makedirs(out, exist_ok=True)
+            for f in fs:
+                shutil.copy(os.path.join(d, f), os.path.join(out, f))
     for t in TOOLS:
         tool_page(t)
     index_page()

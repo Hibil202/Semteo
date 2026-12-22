@@ -90,6 +90,20 @@ ok(C.unemployment('2026-11-30', 3000000, 2, false, 6).daily === 49536, 'unemp 20
 ok(C.unemployment('2026-11-30', 3000000, 2, false, 4).daily === 33024, 'unemp 2026 4h floor');
 ok(C.unemployment('2026-11-30', 3000000, 2, false, 3.5).daily === Math.floor(10320 * 0.8 * 3.5), 'unemp 2026 3.5h floor');
 ok(C.unemployment('2023-06-30', 9000000, 1, false, 8).unsupported, 'unemp unsupported year');
+// 이직일(마지막 근무일)이 속하는 해 기준 — 12/31 퇴직은 자격상실일이 1/1이어도 그해 기준
+U = C.unemployment('2026-12-31', 9000000, 2, false, 8);
+ok(U.year === 2026 && U.daily === 66048 && U.applied === 'floor' && U.total === 11888640, 'unemp 2026-12-31 stays 2026');
+U = C.unemployment('2027-01-01', 9000000, 2, false, 8);
+ok(U.year === 2027 && U.daily === 68480 && U.total === 12326400 && U.total - 11888640 === 437760, 'unemp 2027-01-01 new year +437,760');
+ok(C.unemployment('2025-12-31', 9000000, 2, false, 8).year === 2025 && C.unemployment('2025-12-31', 9000000, 2, false, 8).daily === 64192, 'unemp 2025-12-31 stays 2025');
+// 2027년: 하한(68,480) > 현행 상한(68,100) → 고액 임금도 하한액, 68,100이 아님
+U = C.unemployment('2027-01-01', 15000000, 3, false, 8);
+ok(U.daily === 68480 && U.applied === 'floor' && U.floorOverCap && U.cap === 68100, 'unemp 2027 floor beats cap');
+ok(C.unemployment('2027-01-01', 4500000, 2, false, 6).daily === 51360, 'unemp 2027 6h floor');
+ok(C.unemployment('2027-01-01', 4500000, 2, false, 4).daily === 34240, 'unemp 2027 4h floor');
+ok(C.unemployment('2027-01-01', 4500000, 2, false, 3.5).daily === Math.floor(10700 * 0.8 * 3.5), 'unemp 2027 3.5h floor');
+U = C.unemployment('2028-01-01', 9000000, 2, false, 8);
+ok(U.year === 2028 && U.future && U.daily === 68480, 'unemp 2028 uses 2027 fallback');
 // ---- 연말정산
 ok(C.earnedDeduction(5e7) === 12250000 && C.earnedDeduction(3e6) === 2100000 && C.earnedDeduction(5e8) === 2e7, 'earned deduction');
 ok(C.incomeTax(14e6) === 840000 && C.incomeTax(5e7) === 6240000 && C.incomeTax(1e8) === 19560000, 'tax brackets');
