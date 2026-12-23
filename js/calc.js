@@ -34,11 +34,14 @@
   C.parseDate = parseDate; C.fromDayNumber = fromDayNumber; C.fmtDate = fmtDate;
   C.addMonths = addMonths; C.isLeap = isLeap;
 
+  /* 기간 상한(개월). 아주 큰 수가 들어오면 회차 반복 계산으로 브라우저가 멈춰서 막는다 */
+  C.MAX_MONTHS = 600;
+
   /* ---------- 1. 대출 이자 ---------- */
   /* method: 'equal'(원리금균등) | 'principal'(원금균등) | 'bullet'(만기일시) */
   C.loan = function (principal, annualRatePct, months, method) {
     var P = +principal, r = (+annualRatePct) / 100 / 12, n = Math.round(+months);
-    if (!(P > 0) || !(n > 0) || !(r >= 0)) return null;
+    if (!(P > 0) || !(n > 0) || !(r >= 0) || n > C.MAX_MONTHS) return null;
     var rows = [], bal = P, totalInt = 0, i, pay, intr, prin;
     for (i = 1; i <= n; i++) {
       intr = bal * r;
@@ -72,7 +75,7 @@
   /* ---------- 3. 적금 이자 (정액적립식, 매월 초 납입) ---------- */
   C.savings = function (monthly, annualRatePct, months, compound, taxPct) {
     var M = +monthly, r = (+annualRatePct) / 100, n = Math.round(+months), t = (+taxPct) / 100;
-    if (!(M > 0) || !(n > 0) || !(r >= 0) || !(t >= 0)) return null;
+    if (!(M > 0) || !(n > 0) || !(r >= 0) || !(t >= 0) || n > C.MAX_MONTHS) return null;
     var gross = 0, k;
     if (compound) {
       for (k = 1; k <= n; k++) gross += M * (Math.pow(1 + r / 12, k) - 1);
@@ -139,7 +142,8 @@
     var a = parseDate(aStr), n = Math.round(+nDays);
     if (!a || isNaN(n)) return null;
     var shift = includeStart ? (n > 0 ? n - 1 : n < 0 ? n + 1 : 0) : n;
-    return fromDayNumber(a.n + shift);
+    var r = fromDayNumber(a.n + shift);
+    return r.y >= 1 && r.y <= 9999 ? r : null;   // 달력 범위를 벗어나면 계산하지 않음
   };
 
   /* ---------- 7. 글자수 ---------- */
