@@ -35,7 +35,11 @@
 
   var H = {};
 
+  function tooLong() { return money('months') > C.MAX_MONTHS; }
+  var LONG_MSG = '기간은 ' + C.MAX_MONTHS + '개월(' + C.MAX_MONTHS / 12 + '년)까지 계산할 수 있어요.';
+
   H.loan = function () {
+    if (tooLong()) return msg(LONG_MSG);
     var r = C.loan(money('amount'), money('rate'), money('months'), checked('method'));
     if (!r) return msg('대출 금액, 금리, 기간을 입력해 주세요.');
     var method = checked('method');
@@ -61,6 +65,7 @@
   function taxRate() { var t = checked('tax'); return t === 'custom' ? money('taxcustom') : +t; }
 
   H.deposit = function () {
+    if (tooLong()) return msg(LONG_MSG);
     var r = C.deposit(money('amount'), money('rate'), money('months'), checked('ctype') === 'compound', taxRate());
     if (!r) return msg('예치 금액, 금리, 기간을 입력해 주세요.');
     show(rows([
@@ -73,6 +78,7 @@
   };
 
   H.savings = function () {
+    if (tooLong()) return msg(LONG_MSG);
     var r = C.savings(money('amount'), money('rate'), money('months'), checked('ctype') === 'compound', taxRate());
     if (!r) return msg('월 납입액, 금리, 기간을 입력해 주세요.');
     show(rows([
@@ -122,6 +128,7 @@
     if (!isNaN(n)) {
       var a = C.dateAdd(val('from'), n, inc);
       if (a) out.push([n + '일 ' + (n >= 0 ? '후' : '전'), C.fmtDate(a), !d]);
+      else if (val('from')) out.push([C.num(n, 0) + '일 ' + (n >= 0 ? '후' : '전'), '날짜 범위를 벗어났어요', !d]);
     }
     if (!out.length) return msg('날짜를 입력해 주세요.');
     show(rows(out));

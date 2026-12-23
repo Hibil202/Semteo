@@ -117,4 +117,9 @@ ok(YT.result.base === 29516300 && YT.determined === 2507445 && YT.localTax === 2
 ok(YT.refundTotal === (2700000 - 2507445) + (270000 - 250744), 'yearend refund');
 YT = C.yearEndTax({ salary: 3e7, people: 1, pension: 1425000, health: 1490000 });
 ok(!YT.result.special, 'yearend standard chosen when no special items');
+// 아주 큰 기간·날짜 범위 밖: 멈추거나 NaN 이 나오지 않아야 함
+ok(C.loan(1e8, 5, 600, 'equal').rows.length === 600 && C.loan(1e8, 5, 601, 'equal') === null, 'loan months cap');
+ok(C.savings(1e5, 5, 1e12, true, 0) === null, 'savings months cap');
+ok(C.dateAdd('2026-12-23', 1e12) === null && C.dateAdd('2026-12-23', -1e12) === null, 'dateAdd range');
+ok(C.fmtDate(C.dateAdd('2026-12-23', 100)).indexOf('2027') === 0, 'dateAdd normal');
 console.log('모든 테스트 통과:', n, '개');
